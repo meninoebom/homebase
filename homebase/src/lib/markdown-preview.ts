@@ -29,7 +29,7 @@ export function extractSections(content: string): PreviewSection[] {
 
   for (const raw of content.split("\n")) {
     const line = raw.trim();
-    const current = sections.at(-1);
+    const current: PreviewSection | undefined = sections[sections.length - 1];
 
     if (line === "" || RULE_RE.test(line)) {
       paragraphOpen = false;
@@ -74,6 +74,6 @@ export function extractSections(content: string): PreviewSection[] {
 
 /** Single faint line shown under a collapsed row's title. */
 export function extractCollapsedPreview(content: string): string | null {
-  const first = extractSections(content).at(0);
+  const [first] = extractSections(content) as (PreviewSection | undefined)[];
   return first?.intro ?? first?.items[0] ?? null;
 }
