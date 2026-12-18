@@ -1,82 +1,77 @@
 import { describe, expect, it } from "vite-plus/test";
-import { extractItems, extractLead } from "./markdown-preview";
+import { extractCollapsedPreview, extractSections } from "./markdown-preview";
 
-describe("extractLead", () => {
-  it("returns null for empty content", () => {
-    expect(extractLead("")).toBeNull();
-    expect(extractLead("   \n\n   ")).toBeNull();
+const section = (patch: object) => ({
+  heading: null,
+  intro: null,
+  items: [],
+  ordered: false,
+  ...patch,
+});
+
+describe("extractSections", () => {
+  it("returns nothing for empty, heading-only, or rule-only content", () => {
+    expect(extractSections("")).toEqual([]);
+    expect(extractSections("   \n\n   ")).toEqual([]);
+    expect(extractSections("# Title\n## Subhead")).toEqual([]);
+    expect(extractSections("---\n\n* * *")).toEqual([]);
   });
 
-  it("returns the first paragraph", () => {
-    expect(extractLead("This is the lead.")).toBe("This is the lead.");
-    expect(extractLead("First line.\nSecond line.\n\nThird paragraph.")).toBe(
-      "First line. Second line.",
-    );
+  it("keeps each list under the plain line that introduces it", () => {
+    const md =
+      "What do I want to be good at:\n- piano\n- surfing\n\nWhat do I want to teach?\n- music\n\nKnown for?\n\n- kindness";
+    expect(extractSections(md)).toEqual([
+      section({ intro: "What do I want to be good at:", items: ["piano", "surfing"] }),
+      section({ intro: "What do I want to teach?", items: ["music"] }),
+      section({ intro: "Known for?", items: ["kindness"] }),
+    ]);
   });
 
-  it("skips a leading heading and pulls the next paragraph", () => {
-    expect(extractLead("# Title\n\nThe lead paragraph.")).toBe("The lead paragraph.");
-    expect(extractLead("## Subhead\n\nLead text.\nMore lead.")).toBe("Lead text. More lead.");
+  it("starts a new section when a label follows a bullet without a blank line", () => {
+    expect(extractSections("First\n- a\nSecond\n- b").map((s) => s.intro)).toEqual([
+      "First",
+      "Second",
+    ]);
   });
 
-  it("returns null when the content is only headings", () => {
-    expect(extractLead("# Title\n## Subhead\n### Smaller")).toBeNull();
+  it("keeps a heading and the prose beneath it", () => {
+    expect(extractSections("## Health\nMove daily.\n- run\n\n## Work\n- write")).toEqual([
+      section({ heading: "Health", intro: "Move daily.", items: ["run"] }),
+      section({ heading: "Work", items: ["write"] }),
+    ]);
   });
 
-  it("returns null when the content starts with a bullet list", () => {
-    expect(extractLead("- First item\n- Second item")).toBeNull();
-    expect(extractLead("* First item\n* Second item")).toBeNull();
-    expect(extractLead("1. Numbered\n2. Items")).toBeNull();
+  it("joins wrapped lines into one paragraph and leaves later loose prose out", () => {
+    expect(extractSections("First line.\nSecond line.\n\nMore prose.\n\nEven more.")).toEqual([
+      section({ intro: "First line. Second line." }),
+    ]);
   });
 
-  it("returns the paragraph that comes before a bullet list", () => {
-    const md = "Lead sentence.\n\n- bullet one\n- bullet two";
-    expect(extractLead(md)).toBe("Lead sentence.");
+  it("handles bullets with no label", () => {
+    expect(extractSections("* one\n* two")).toEqual([section({ items: ["one", "two"] })]);
+  });
+
+  it("marks numbered lists as ordered", () => {
+    expect(extractSections("1. one\n2. two")).toEqual([
+      section({ items: ["one", "two"], ordered: true }),
+    ]);
+  });
+
+  it("strips checkboxes, and skips nested and empty bullets", () => {
+    const md = "- [ ] Pending\n  - nested\n  wrapped text\n- \n-\n- [x] Done\n- [ ] ";
+    expect(extractSections(md)).toEqual([section({ items: ["Pending", "Done"] })]);
+  });
+
+  it("returns every item in a long list", () => {
+    const md = Array.from({ length: 20 }, (_, i) => `- item ${i}`).join("\n");
+    expect(extractSections(md)[0].items).toHaveLength(20);
   });
 });
 
-describe("extractItems", () => {
-  it("returns empty array for content without bullets", () => {
-    expect(extractItems("")).toEqual([]);
-    expect(extractItems("Just a paragraph.")).toEqual([]);
-    expect(extractItems("# Title\n\nA paragraph.")).toEqual([]);
-  });
-
-  it("extracts top-level dash bullets", () => {
-    const md = "- First item\n- Second item\n- Third item";
-    expect(extractItems(md)).toEqual(["First item", "Second item", "Third item"]);
-  });
-
-  it("extracts top-level asterisk bullets", () => {
-    expect(extractItems("* one\n* two")).toEqual(["one", "two"]);
-  });
-
-  it("extracts top-level numbered bullets", () => {
-    expect(extractItems("1. one\n2. two\n3. three")).toEqual(["one", "two", "three"]);
-  });
-
-  it("strips GFM checkbox prefixes", () => {
-    const md = "- [ ] Pending item\n- [x] Done item\n- [X] Capital X done";
-    expect(extractItems(md)).toEqual(["Pending item", "Done item", "Capital X done"]);
-  });
-
-  it("skips nested bullets", () => {
-    const md = "- Top one\n  - Nested\n  - Also nested\n- Top two";
-    expect(extractItems(md)).toEqual(["Top one", "Top two"]);
-  });
-
-  it("skips empty bullets", () => {
-    expect(extractItems("- \n- real one\n- ")).toEqual(["real one"]);
-  });
-
-  it("respects the max cap", () => {
-    const md = Array.from({ length: 20 }, (_, i) => `- item ${i}`).join("\n");
-    expect(extractItems(md, 5)).toHaveLength(5);
-    expect(extractItems(md, 5)).toEqual(["item 0", "item 1", "item 2", "item 3", "item 4"]);
-  });
-
-  it("interleaves with paragraphs and only picks the bullets", () => {
-    const md = "An intro paragraph.\n\n- bullet one\n\nMore prose.\n\n- bullet two";
-    expect(extractItems(md)).toEqual(["bullet one", "bullet two"]);
+describe("extractCollapsedPreview", () => {
+  it("prefers the opening paragraph, then the first bullet", () => {
+    expect(extractCollapsedPreview("# Title\n\nLead.\n- a")).toBe("Lead.");
+    expect(extractCollapsedPreview("- a\n- b")).toBe("a");
+    expect(extractCollapsedPreview("# Title")).toBeNull();
   });
 });
