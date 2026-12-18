@@ -233,16 +233,16 @@ const checkboxPlugin = ViewPlugin.fromClass(
 
 const strategyTheme = EditorView.theme({
   "&": {
-    fontSize: "17px",
+    fontSize: "18px",
     backgroundColor: "transparent",
   },
   ".cm-scroller": {
     overflow: "visible",
-    fontFamily: "var(--font-body, 'Newsreader', 'Charter', 'Georgia', serif)",
+    fontFamily: "var(--font-serif-text)",
   },
   ".cm-content": {
-    fontFamily: "var(--font-body, 'Newsreader', 'Charter', 'Georgia', serif)",
-    fontSize: "17px",
+    fontFamily: "var(--font-serif-text)",
+    fontSize: "18px",
     lineHeight: "1.55",
     color: "var(--ink, #1A1614)",
     caretColor: "var(--terracotta, #B8472D)",
@@ -307,20 +307,17 @@ const strategyTheme = EditorView.theme({
 const strategyHighlighting = HighlightStyle.define([
   {
     tag: tags.heading1,
-    fontStyle: "italic",
-    fontWeight: "normal",
+    fontWeight: "700",
     color: "var(--ink, #1A1614)",
   },
   {
     tag: tags.heading2,
-    fontStyle: "italic",
-    fontWeight: "normal",
+    fontWeight: "600",
     color: "var(--ink, #1A1614)",
   },
   {
     tag: tags.heading3,
-    fontStyle: "italic",
-    fontWeight: "normal",
+    fontWeight: "600",
     color: "var(--ink-muted, #7A7268)",
   },
   { tag: tags.processingInstruction, color: "var(--ink-faint, #A39A8A)" },

@@ -1,22 +1,13 @@
 // SectionPreview — the expanded body of a strategic accordion row.
 //
-// A *projection* of the row's markdown, not the editor itself: the user
-// sees a one-line lead, an optional progress mark (year/month/week),
-// and the top-level items as a numbered list. They click "Open" to
-// drill into the full editor at /horizon/:id.
-//
-// If the markdown has neither a lead nor items, the parent (HorizonRow)
-// shows the empty-state invitation instead — that branch never reaches
-// here. Defense-in-depth: this component still renders gracefully if
-// both come back empty.
-//
-// Per the redesign prototype's SectionContent component.
+// A read-only projection of the row's markdown: each list sits under its own
+// label. "Open" drills into the full editor at /horizon/:id.
 
 import { ProgressMark } from "./ProgressMark";
 import type { Horizon } from "../lib/period-key";
-import { extractItems, extractLead } from "../lib/markdown-preview";
+import { extractSections, type PreviewSection } from "../lib/markdown-preview";
 
-const ROMAN_LIST = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"];
+const MAX_ITEMS_PER_LIST = 10;
 
 interface Props {
   horizon: Horizon;
@@ -25,98 +16,96 @@ interface Props {
 }
 
 export function SectionPreview({ horizon, content, onOpen }: Props) {
-  const lead = extractLead(content);
-  const items = extractItems(content);
+  const sections = extractSections(content);
   const isTimeBound = horizon === "year" || horizon === "month" || horizon === "week";
 
   return (
-    <div>
-      {lead && (
-        <p
-          className="my-2 mb-[18px] italic"
-          style={{
-            fontFamily: "var(--font-serif-display)",
-            fontSize: "24px",
-            lineHeight: 1.35,
-            letterSpacing: "-0.005em",
-            color: "var(--ink-1)",
-            maxWidth: "540px",
-          }}
-        >
-          {lead}
-        </p>
-      )}
-
+    <div className="pt-2">
       {isTimeBound && <ProgressMark horizon={horizon} />}
 
-      {items.length > 0 && (
-        <ol
-          className="m-0 mb-1.5 flex list-none flex-col gap-[14px] pt-[22px]"
-          style={{
-            borderTop: "1px solid var(--paper-edge)",
-            padding: 0,
-            paddingTop: "22px",
-          }}
-          aria-label={`Items`}
-        >
-          {items.map((text, i) => (
-            <li
-              key={i}
-              className="grid items-baseline gap-3"
-              style={{
-                gridTemplateColumns: "26px 1fr",
-                fontFamily: "var(--font-serif-text)",
-                fontSize: "19px",
-                color: "var(--ink-2)",
-                lineHeight: 1.55,
-              }}
-            >
-              <span
-                className="italic"
-                style={{
-                  fontFamily: "var(--font-numeral)",
-                  fontSize: "16px",
-                  color: "var(--ink-4)",
-                }}
-              >
-                {ROMAN_LIST[i] ?? String(i + 1)}.
-              </span>
-              <span>{text}</span>
-            </li>
-          ))}
-        </ol>
-      )}
+      <div className="flex max-w-[680px] flex-col gap-9">
+        {sections.map((section, i) => (
+          <SectionBlock key={i} section={section} />
+        ))}
+      </div>
 
-      <div className="mt-[22px] flex flex-wrap items-center gap-7">
-        <ActionButton label="Open" onClick={onOpen} />
+      <div className="mt-8">
+        <OpenButton onClick={onOpen} />
       </div>
     </div>
   );
 }
 
-function ActionButton({ label, onClick }: { label: string; onClick: () => void }) {
+function SectionBlock({ section }: { section: PreviewSection }) {
+  const { heading, intro, items, ordered } = section;
+  const label = heading ?? (items.length > 0 ? intro : null);
+  const prose = label === intro ? null : intro;
+  const visibleItems = items.slice(0, MAX_ITEMS_PER_LIST);
+  const hiddenCount = items.length - visibleItems.length;
+  const List = ordered ? "ol" : "ul";
+
+  return (
+    <section>
+      {label && (
+        <h3
+          className="m-0 mb-3"
+          style={{
+            fontSize: "21px",
+            fontWeight: 600,
+            lineHeight: 1.3,
+            letterSpacing: "-0.015em",
+            color: "var(--ink-1)",
+          }}
+        >
+          {label}
+        </h3>
+      )}
+      {prose && (
+        <p
+          className="m-0 mb-3"
+          style={{ fontSize: "18px", lineHeight: 1.5, color: "var(--ink-2)" }}
+        >
+          {prose}
+        </p>
+      )}
+      {visibleItems.length > 0 && (
+        <List
+          className={`m-0 flex flex-col gap-2 pl-6 marker:text-[var(--accent-2)] ${
+            ordered ? "list-decimal" : "list-disc"
+          }`}
+          style={{ fontSize: "18px", lineHeight: 1.5, color: "var(--ink-2)" }}
+        >
+          {visibleItems.map((text, i) => (
+            <li key={i} className="pl-1">
+              {text}
+            </li>
+          ))}
+        </List>
+      )}
+      {hiddenCount > 0 && (
+        <p
+          className="m-0 mt-2 pl-7"
+          style={{ fontSize: "15px", fontWeight: 500, color: "var(--ink-3)" }}
+        >
+          {hiddenCount} more
+        </p>
+      )}
+    </section>
+  );
+}
+
+function OpenButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="cursor-pointer border-0 bg-transparent p-0 py-1 font-sans text-[11px] font-semibold uppercase transition-colors"
-      style={{
-        color: "var(--accent-1)",
-        letterSpacing: "0.22em",
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "12px",
-      }}
+      className="group inline-flex cursor-pointer items-center gap-[10px] border-0 bg-transparent p-0 py-1 text-[15px] font-bold text-[var(--accent-1)] transition-colors hover:text-[var(--accent-1-hover)]"
+      style={{ fontFamily: "var(--font-sans-ui)" }}
     >
-      {label}
+      Open
       <span
         aria-hidden="true"
-        className="italic"
-        style={{
-          fontFamily: "var(--font-serif-display)",
-          fontSize: "16px",
-          transform: "translateY(-1px)",
-        }}
+        className="text-[18px] font-medium transition-transform duration-200 group-hover:translate-x-[2px]"
       >
         →
       </span>

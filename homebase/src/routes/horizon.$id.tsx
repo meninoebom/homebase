@@ -63,18 +63,10 @@ function HorizonEditorPage() {
         <button
           type="button"
           onClick={() => navigate({ to: "/" })}
-          className="mb-14 inline-flex cursor-pointer items-center gap-3 border-0 bg-transparent p-0 py-1.5 font-sans text-[11px] font-medium uppercase transition-colors hover:text-[var(--ink-1)]"
-          style={{ color: "var(--ink-3)", letterSpacing: "0.24em" }}
+          className="mb-14 inline-flex cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 py-1.5 text-[15px] font-semibold transition-colors hover:text-[var(--ink-1)]"
+          style={{ color: "var(--ink-3)", fontFamily: "var(--font-sans-ui)" }}
         >
-          <span
-            aria-hidden="true"
-            className="italic"
-            style={{
-              fontFamily: "var(--font-serif-display)",
-              fontSize: "16px",
-              transform: "translateY(-1px)",
-            }}
-          >
+          <span aria-hidden="true" className="text-[18px]">
             ←
           </span>
           Homebase
@@ -120,21 +112,20 @@ export function EditorBody({ horizon }: { horizon: Horizon }) {
 
   return (
     <div>
-      <header className="mb-12 text-center">
+      <header className="mb-10">
         <div
-          className="mb-3 font-sans text-[11px] font-medium uppercase"
-          style={{ color: "var(--accent-1)", letterSpacing: "0.24em" }}
+          className="mb-3 text-[16px] font-semibold"
+          style={{ color: "var(--accent-2)", fontFamily: "var(--font-sans-ui)" }}
         >
           {metaFor(horizon)}
         </div>
         <h1
-          className="italic"
           style={{
             fontFamily: "var(--font-serif-display)",
-            fontWeight: 400,
+            fontWeight: 600,
             fontSize: "calc(72px * var(--display-scale, 1))",
             lineHeight: 1.05,
-            letterSpacing: "-0.02em",
+            letterSpacing: "-0.035em",
             color: "var(--ink-1)",
           }}
         >
@@ -142,8 +133,8 @@ export function EditorBody({ horizon }: { horizon: Horizon }) {
         </h1>
         <div
           aria-hidden="true"
-          className="mx-auto mt-[22px] h-px w-12"
-          style={{ background: "var(--ink-4)" }}
+          className="mt-7 h-px w-full"
+          style={{ background: "var(--paper-edge)" }}
         />
       </header>
 

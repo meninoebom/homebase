@@ -1,82 +1,79 @@
-// markdown-preview — extract a "section preview" from raw markdown.
+// markdown-preview — project raw markdown into the accordion's expanded view.
 //
-// The strategic accordion's expanded view is a *projection* of the file
-// content (not the file itself): one italic lead paragraph + a numbered
-// list of top-level bullet items. The user clicks Open to drill into
-// the full editor, where the markdown is canonical.
-//
-// We deliberately keep this dumb — first paragraph, top-level bullets,
-// nothing more. If the file is empty or has no extractable structure,
-// the helpers return null/[] and the caller renders the empty-state
-// invitation instead.
+// The preview keeps each list under the line that introduces it. People label
+// lists with plain lines ("What do I want to teach?") as often as with `#`
+// headings, so both work as labels.
 
-/**
- * Extract the first paragraph as the row's "lead" — the italic line
- * shown above the items list. Skips ATX headings (`#`, `##`, ...) so
- * an h1 at the top of the file doesn't become the lead. Returns null
- * if the file is empty or contains only headings/whitespace.
- */
-export function extractLead(content: string): string | null {
-  const lines = content.split("\n");
-  let buffer: string[] = [];
-  for (const raw of lines) {
+export interface PreviewSection {
+  heading: string | null;
+  /** First paragraph: prose under the heading, or the list's label when there is no heading. */
+  intro: string | null;
+  items: string[];
+  ordered: boolean;
+}
+
+const HEADING_RE = /^#{1,6}\s+(.*?)\s*#*$/;
+const ITEM_RE = /^(?:[-*]|(\d+)\.)(?:\s+(.*))?$/;
+const CHECKBOX_RE = /^\[[ xX]\]\s*/;
+const RULE_RE = /^([-*_])(?:\s*\1){2,}$/;
+
+export function extractSections(content: string): PreviewSection[] {
+  const sections: PreviewSection[] = [];
+  let paragraphOpen = false;
+
+  const startSection = (heading: string | null, intro: string | null): PreviewSection => {
+    const section = { heading, intro, items: [], ordered: false };
+    sections.push(section);
+    return section;
+  };
+
+  for (const raw of content.split("\n")) {
     const line = raw.trim();
-    if (line === "") {
-      if (buffer.length > 0) return buffer.join(" ");
+    const current: PreviewSection | undefined = sections[sections.length - 1];
+
+    if (line === "" || RULE_RE.test(line)) {
+      paragraphOpen = false;
       continue;
     }
-    if (line.startsWith("#")) {
-      // Heading — flush any in-progress buffer and stop here, since the
-      // first non-empty body has been a heading: don't pull text from
-      // *after* a heading, that's body content for that heading.
-      if (buffer.length > 0) return buffer.join(" ");
+
+    const heading = HEADING_RE.exec(line);
+    if (heading) {
+      paragraphOpen = false;
+      startSection(heading[1], null);
       continue;
     }
-    if (line.startsWith("- ") || line.startsWith("* ") || /^\d+\./.test(line)) {
-      // Bullet — if we've already started a paragraph, end it; otherwise
-      // there's no lead before the list (return null).
-      if (buffer.length > 0) return buffer.join(" ");
-      return null;
+
+    const item = ITEM_RE.exec(line);
+    const isNested = /^\s/.test(raw) && !!current?.items.length;
+    if (isNested) continue;
+    if (item) {
+      paragraphOpen = false;
+      const text = (item[2] ?? "").replace(CHECKBOX_RE, "").trim();
+      if (text === "") continue;
+      const section = current ?? startSection(null, null);
+      if (section.items.length === 0) section.ordered = item[1] !== undefined;
+      section.items.push(text);
+      continue;
     }
-    buffer.push(line);
+
+    if (paragraphOpen && current) {
+      current.intro = `${current.intro} ${line}`;
+    } else if (current && current.intro === null && current.items.length === 0) {
+      current.intro = line;
+    } else {
+      startSection(null, line);
+    }
+    paragraphOpen = true;
   }
-  return buffer.length > 0 ? buffer.join(" ") : null;
+
+  // Loose prose past the opening paragraph stays in the full editor.
+  return sections.filter(
+    (s, i) => s.items.length > 0 || (s.intro !== null && (i === 0 || s.heading !== null)),
+  );
 }
 
-/**
- * Extract a single-line preview for a *collapsed* row — the very faint
- * line shown under the title to hint that the section already has saved
- * writing. Lead paragraph wins; falls back to the first bullet item so
- * bullet-only sections still show something. Returns null when the file
- * has no extractable content.
- */
+/** Single faint line shown under a collapsed row's title. */
 export function extractCollapsedPreview(content: string): string | null {
-  const lead = extractLead(content);
-  if (lead) return lead;
-  const [first] = extractItems(content, 1);
-  return first ?? null;
-}
-
-/**
- * Extract top-level bullet items as a flat list of plain strings. Strips
- * GFM checkboxes (`- [ ]` / `- [x]`) so the preview reads as content,
- * not as a checklist with state. Skips nested bullets (anything indented).
- *
- * @param max  Optional cap — the prototype's week list shows 7; default 10.
- */
-export function extractItems(content: string, max = 10): string[] {
-  const items: string[] = [];
-  const lines = content.split("\n");
-  for (const raw of lines) {
-    if (items.length >= max) break;
-    if (raw.startsWith(" ") || raw.startsWith("\t")) continue; // skip nested
-    const m = /^(?:- |\* |\d+\.\s+)(.*)$/.exec(raw);
-    if (!m) continue;
-    let text = m[1].trim();
-    // Strip GFM checkbox prefix.
-    text = text.replace(/^\[[ xX]\]\s+/, "");
-    if (text === "") continue;
-    items.push(text);
-  }
-  return items;
+  const [first] = extractSections(content) as (PreviewSection | undefined)[];
+  return first?.intro ?? first?.items[0] ?? null;
 }

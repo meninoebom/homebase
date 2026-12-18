@@ -261,10 +261,7 @@ function StrategyRow({ horizon }: { horizon: Exclude<Horizon | "day", "day"> }) 
       </button>
 
       {row.expanded && (
-        <div
-          className="pl-[88px] pr-5 pb-8 pt-1"
-          style={{ borderBottom: "1px solid var(--paper-edge)" }}
-        >
+        <div className="px-4 pb-8 pt-1" style={{ borderBottom: "1px solid var(--paper-edge)" }}>
           {row.carryOver && (
             <CarryOverBanner
               horizon={horizon}
