@@ -63,7 +63,7 @@ function SettingsPage() {
     return (
       <main className="min-h-screen bg-white">
         <div className="mx-auto max-w-[640px] px-8 pb-12 pt-12">
-          <p className="font-serif text-[14px] italic text-[#9CA3AF]">Loading…</p>
+          <p className="font-sans text-[14px] text-[#6B7280]">Loading…</p>
         </div>
       </main>
     );
@@ -114,15 +114,16 @@ function SettingsPage() {
         <button
           type="button"
           onClick={() => navigate({ to: "/" })}
-          className="mb-10 inline-flex cursor-pointer items-center gap-3 border-0 bg-transparent p-0 py-1.5 font-sans text-[11px] font-medium uppercase text-[#6B7280] hover:text-[#111]"
-          style={{ letterSpacing: "0.24em" }}
+          className="mb-10 inline-flex cursor-pointer items-center gap-3 border-0 bg-transparent p-0 py-1.5 font-sans text-[13px] font-semibold text-[#6B7280] hover:text-[#111]"
         >
           <span aria-hidden="true">←</span>
           Done
         </button>
 
-        <h1 className="mb-2 font-serif text-[28px] italic text-[#111]">Customize your homebase</h1>
-        <p className="mb-8 font-serif text-[14px] leading-relaxed text-[#6B7280]">
+        <h1 className="mb-2 font-sans text-[34px] font-semibold tracking-[-0.03em] text-[#111]">
+          Customize your homebase
+        </h1>
+        <p className="mb-8 font-sans text-[14px] leading-relaxed text-[#6B7280]">
           Reorder, edit, or remove sections. Changes save automatically next to your day files.
         </p>
 
@@ -130,9 +131,7 @@ function SettingsPage() {
 
         <PresetSection onApply={(preset) => void applyPreset(preset)} />
 
-        <h2 className="mb-3 font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#9CA3AF]">
-          Your daily page
-        </h2>
+        <h2 className="mb-3 font-sans text-[15px] font-semibold text-[#374151]">Your daily page</h2>
 
         <SlotList
           slots={config.slots}
@@ -165,7 +164,7 @@ function ResetSection({ onReset }: { onReset: () => void }) {
   if (confirming) {
     return (
       <div className="mt-16 rounded border border-[#FECACA] bg-[#FEF2F2] p-4">
-        <p className="mb-3 font-serif text-[14px] leading-relaxed text-[#991B1B]">
+        <p className="mb-3 font-sans text-[14px] leading-relaxed text-[#991B1B]">
           Reset to defaults? This will replace your current sections and briefing with the standard
           starter set. Your day-file content will be left alone.
         </p>
@@ -197,7 +196,7 @@ function ResetSection({ onReset }: { onReset: () => void }) {
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="cursor-pointer border-0 bg-transparent p-1 font-sans text-[12px] text-[#9CA3AF] hover:text-[#B91C1C]"
+        className="cursor-pointer border-0 bg-transparent p-1 font-sans text-[13px] text-[#6B7280] hover:text-[#B91C1C]"
       >
         Reset to defaults
       </button>
@@ -218,10 +217,8 @@ export function PresetSection({ onApply }: { onApply: (preset: LayoutPreset) => 
 
   return (
     <section className="mb-12">
-      <h2 className="mb-3 font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#9CA3AF]">
-        Starter practices
-      </h2>
-      <p className="mb-4 font-serif text-[14px] leading-relaxed text-[#6B7280]">
+      <h2 className="mb-3 font-sans text-[15px] font-semibold text-[#374151]">Starter practices</h2>
+      <p className="mb-4 font-sans text-[14px] leading-relaxed text-[#6B7280]">
         Swap in a ready-made set of sections. Applying one replaces your current sections; your
         briefing and day-file content are left alone.
       </p>
@@ -233,15 +230,15 @@ export function PresetSection({ onApply }: { onApply: (preset: LayoutPreset) => 
             className="flex items-start justify-between gap-4 rounded border border-[#EBEBEB] bg-[#FAFAFA] px-4 py-3"
           >
             <div className="min-w-0">
-              <p className="font-serif text-[15px] text-[#111]">{preset.title}</p>
-              <p className="mt-0.5 font-serif text-[13px] leading-relaxed text-[#6B7280]">
+              <p className="font-sans text-[15px] text-[#111]">{preset.title}</p>
+              <p className="mt-0.5 font-sans text-[13px] leading-relaxed text-[#6B7280]">
                 {preset.description}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setPending(preset)}
-              className="shrink-0 cursor-pointer rounded border border-[#D1D5DB] bg-white px-3 py-1.5 font-sans text-[12px] text-[#374151] hover:border-[#9CA3AF] hover:text-[#111]"
+              className="shrink-0 cursor-pointer rounded border border-[#D1D5DB] bg-white px-3 py-1.5 font-sans text-[13px] text-[#374151] hover:border-[#9CA3AF] hover:text-[#111]"
             >
               Apply
             </button>
@@ -251,7 +248,7 @@ export function PresetSection({ onApply }: { onApply: (preset: LayoutPreset) => 
 
       {pending && (
         <div className="mt-3 rounded border border-[#FECACA] bg-[#FEF2F2] p-4">
-          <p className="mb-3 font-serif text-[14px] leading-relaxed text-[#991B1B]">
+          <p className="mb-3 font-sans text-[14px] leading-relaxed text-[#991B1B]">
             Apply &ldquo;{pending.title}&rdquo;? This replaces your current sections with that
             practice&rsquo;s layout. Your briefing and day-file content are left alone.
           </p>
@@ -311,11 +308,9 @@ function BriefingSection({
 
   return (
     <section className="mt-12">
-      <h2 className="mb-3 font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#9CA3AF]">
-        Briefing
-      </h2>
+      <h2 className="mb-3 font-sans text-[15px] font-semibold text-[#374151]">Briefing</h2>
 
-      <label className="flex cursor-pointer items-center gap-3 font-serif text-[14px] text-[#111]">
+      <label className="flex cursor-pointer items-center gap-3 font-sans text-[14px] text-[#111]">
         <input
           type="checkbox"
           checked={briefing.enabled}
@@ -326,7 +321,7 @@ function BriefingSection({
       </label>
 
       <div className="mt-4">
-        <span className="mb-1 block font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-[#9CA3AF]">
+        <span className="mb-1 block font-sans text-[15px] font-semibold text-[#374151]">
           Quotes (one per line)
         </span>
         <textarea
@@ -338,7 +333,8 @@ function BriefingSection({
               ? "Add quotes you want to see each day. One rotates in by date."
               : ""
           }
-          className="w-full resize-y rounded border border-[#E5E7EB] bg-white px-2 py-1 font-serif text-[14px] leading-snug focus:border-[#9CA3AF] focus:outline-none"
+          aria-label="Quotes, one per line"
+          className="w-full resize-y rounded border border-[#E5E7EB] bg-white px-2 py-1 font-sans text-[14px] leading-snug focus:border-[#9CA3AF] "
         />
       </div>
     </section>
@@ -432,7 +428,7 @@ function SlotRow({
           {...attributes}
           {...listeners}
           aria-label="Drag to reorder"
-          className="cursor-grab touch-none border-0 bg-transparent p-1 text-[#9CA3AF] hover:text-[#374151]"
+          className="cursor-grab touch-none border-0 bg-transparent p-1 text-[#6B7280] hover:text-[#374151]"
         >
           <span aria-hidden="true" className="font-mono text-[14px]">
             ⠿
@@ -442,15 +438,13 @@ function SlotRow({
           type="button"
           onClick={onToggleExpand}
           aria-expanded={expanded}
-          className="flex-1 cursor-pointer border-0 bg-transparent p-0 text-left font-serif text-[15px] text-[#111] hover:text-[#374151]"
+          className="flex-1 cursor-pointer border-0 bg-transparent p-0 text-left font-sans text-[15px] text-[#111] hover:text-[#374151]"
         >
           {displayTitle}
         </button>
-        <span className="font-sans text-[10px] uppercase tracking-[0.12em] text-[#9CA3AF]">
-          {slot.kind}
-        </span>
+        <span className="font-sans text-[13px] text-[#6B7280]">{slot.kind}</span>
         {confirming ? (
-          <div className="flex items-center gap-2 font-sans text-[12px]">
+          <div className="flex items-center gap-2 font-sans text-[13px]">
             <span className="text-[#6B7280]">Remove?</span>
             <button
               type="button"
@@ -472,7 +466,7 @@ function SlotRow({
             type="button"
             aria-label={`Remove ${displayTitle}`}
             onClick={() => setConfirming(true)}
-            className="cursor-pointer border-0 bg-transparent p-1 text-[#9CA3AF] hover:text-[#B91C1C]"
+            className="cursor-pointer border-0 bg-transparent p-1 text-[#6B7280] hover:text-[#B91C1C]"
           >
             <span aria-hidden="true" className="text-[16px]">
               ×
@@ -539,10 +533,10 @@ function SlotEditForm({
           type="text"
           value={draft.title ?? ""}
           onChange={(e) => setDraft({ ...draft, title: e.target.value } as SlotConfig)}
-          className="w-full rounded border border-[#E5E7EB] bg-white px-2 py-1 font-serif text-[14px] focus:border-[#9CA3AF] focus:outline-none"
+          className="w-full rounded border border-[#E5E7EB] bg-white px-2 py-1 font-sans text-[14px] focus:border-[#9CA3AF] "
         />
-        {titleError && <p className="mt-1 font-sans text-[11px] text-[#B91C1C]">{titleError}</p>}
-        <p className="mt-1 font-mono text-[10px] text-[#9CA3AF]">id: {draft.id}</p>
+        {titleError && <p className="mt-1 font-sans text-[13px] text-[#B91C1C]">{titleError}</p>}
+        <p className="mt-1 font-mono text-[13px] text-[#6B7280]">id: {draft.id}</p>
       </Field>
 
       {draft.kind === "prompt" ? (
@@ -568,7 +562,7 @@ function PromptFields({
           value={draft.prompt}
           rows={2}
           onChange={(e) => onChange({ ...draft, prompt: e.target.value })}
-          className="w-full resize-none rounded border border-[#E5E7EB] bg-white px-2 py-1 font-serif text-[14px] leading-snug focus:border-[#9CA3AF] focus:outline-none"
+          className="w-full resize-none rounded border border-[#E5E7EB] bg-white px-2 py-1 font-sans text-[14px] leading-snug focus:border-[#9CA3AF] "
         />
       </Field>
       <HintsEditor
@@ -599,9 +593,9 @@ function WorkspaceFields({
               stateLabel: e.target.value.length > 0 ? e.target.value : undefined,
             })
           }
-          className="w-full rounded border border-[#E5E7EB] bg-white px-2 py-1 font-serif text-[14px] focus:border-[#9CA3AF] focus:outline-none"
+          className="w-full rounded border border-[#E5E7EB] bg-white px-2 py-1 font-sans text-[14px] focus:border-[#9CA3AF] "
         />
-        <p className="mt-1 font-sans text-[11px] leading-snug text-[#6B7280]">
+        <p className="mt-1 font-sans text-[13px] leading-snug text-[#6B7280]">
           Small caps text shown above the saved area — tells you what to think of it as. Defaults to
           "Editable and persistent" if left empty.
         </p>
@@ -617,7 +611,7 @@ function WorkspaceFields({
               prompt: e.target.value.length > 0 ? e.target.value : undefined,
             })
           }
-          className="w-full resize-none rounded border border-[#E5E7EB] bg-white px-2 py-1 font-serif text-[14px] leading-snug focus:border-[#9CA3AF] focus:outline-none"
+          className="w-full resize-none rounded border border-[#E5E7EB] bg-white px-2 py-1 font-sans text-[14px] leading-snug focus:border-[#9CA3AF] "
         />
       </Field>
     </>
@@ -644,13 +638,13 @@ function HintsEditor({
                 next[i] = e.target.value;
                 onChange(next);
               }}
-              className="flex-1 rounded border border-[#E5E7EB] bg-white px-2 py-1 font-serif text-[14px] focus:border-[#9CA3AF] focus:outline-none"
+              className="flex-1 rounded border border-[#E5E7EB] bg-white px-2 py-1 font-sans text-[14px] focus:border-[#9CA3AF] "
             />
             <button
               type="button"
               onClick={() => onChange(hints.filter((_, j) => j !== i))}
               aria-label={`Remove hint ${h || `#${i + 1}`}`}
-              className="cursor-pointer border-0 bg-transparent p-1 text-[#9CA3AF] hover:text-[#B91C1C]"
+              className="cursor-pointer border-0 bg-transparent p-1 text-[#6B7280] hover:text-[#B91C1C]"
             >
               <span aria-hidden="true" className="text-[14px]">
                 ×
@@ -661,7 +655,7 @@ function HintsEditor({
         <button
           type="button"
           onClick={() => onChange([...hints, ""])}
-          className="self-start cursor-pointer border-0 bg-transparent p-1 font-sans text-[12px] text-[#6B7280] hover:text-[#111]"
+          className="self-start cursor-pointer border-0 bg-transparent p-1 font-sans text-[13px] text-[#6B7280] hover:text-[#111]"
         >
           + Add hint
         </button>
@@ -673,9 +667,7 @@ function HintsEditor({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-[#9CA3AF]">
-        {label}
-      </span>
+      <span className="mb-1 block font-sans text-[15px] font-semibold text-[#374151]">{label}</span>
       {children}
     </label>
   );

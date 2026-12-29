@@ -104,7 +104,7 @@ export function WorkspaceSlot({ config, initialDraft, onDraft }: WorkspaceSlotPr
     <div className="space-y-5">
       <p
         data-testid="workspace-gloss"
-        className="font-sans text-[12px] text-[#9CA3AF]"
+        className="font-sans text-[13px] text-[#6B7280]"
         style={{ lineHeight: 1.5 }}
       >
         A workspace is a persistent notes area that stays with you day to day — use it for running
@@ -112,18 +112,17 @@ export function WorkspaceSlot({ config, initialDraft, onDraft }: WorkspaceSlotPr
       </p>
       <div>
         <div className="mb-1 flex items-baseline justify-between">
-          <p className="font-sans text-[10px] uppercase tracking-[0.06em] text-[#D1D5DB]">
-            {stateLabel}
-          </p>
-          {persistentDirty && <span className="font-sans text-[10px] text-[#9CA3AF]">saving…</span>}
+          <p className="font-sans text-[13px] text-[#6B7280]">{stateLabel}</p>
+          {persistentDirty && <span className="font-sans text-[13px] text-[#6B7280]">saving…</span>}
           {saveError && (
-            <span className="font-mono text-[10px] text-[#B91C1C]">save failed: {saveError}</span>
+            <span className="font-mono text-[13px] text-[#B91C1C]">save failed: {saveError}</span>
           )}
         </div>
         {conflictFile && (
           <ConflictNotice file={conflictFile} onDismiss={() => setConflictFile(null)} />
         )}
         <textarea
+          aria-label={`${config.title}, ${stateLabel}`}
           value={persistent}
           onChange={(e) => {
             setPersistent(e.target.value);
@@ -132,16 +131,15 @@ export function WorkspaceSlot({ config, initialDraft, onDraft }: WorkspaceSlotPr
           onBlur={handlePersistentBlur}
           rows={Math.max(4, persistent.split("\n").length + 1)}
           placeholder="Goals, what you're working on, anything that should stay here until you change it."
-          className="w-full resize-none rounded bg-[#F8F8F8] px-3 py-2 font-serif text-[14px] leading-relaxed text-[#374151] placeholder:text-[#C7CBD1] focus:bg-[#F3F4F6] focus:outline-none"
+          className="w-full resize-none rounded bg-[#F8F8F8] px-3 py-2 font-sans text-[16px] leading-relaxed text-[#374151] placeholder:text-[#6B7280] focus:bg-[#F3F4F6]"
         />
       </div>
 
       {config.prompt !== undefined && (
         <div>
-          <p className="mb-1 font-sans text-[10px] uppercase tracking-[0.06em] text-[#D1D5DB]">
-            Today
-          </p>
+          <p className="mb-1 font-sans text-[13px] text-[#6B7280]">Today</p>
           <RitualEditor
+            label={`${config.title}, today`}
             initialContent={initialDraft}
             onChange={onDraft}
             placeholderText={config.prompt}

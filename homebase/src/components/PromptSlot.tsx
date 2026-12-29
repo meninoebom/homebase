@@ -26,7 +26,7 @@ export function PromptSlot({ config, initialDraft, onDraft }: PromptSlotProps) {
               "'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif",
             fontSize: "15px",
             fontWeight: 500,
-            color: "#9CA3AF",
+            color: "#6B7280",
             margin: "0 0 8px",
           }}
         >
@@ -34,6 +34,7 @@ export function PromptSlot({ config, initialDraft, onDraft }: PromptSlotProps) {
         </p>
       )}
       <RitualEditor
+        label={config.title || config.prompt}
         initialContent={initialDraft}
         onChange={onDraft}
         placeholderText={config.prompt}

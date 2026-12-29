@@ -59,7 +59,7 @@ function HorizonEditorPage() {
   const horizon = id as Horizon;
 
   return (
-    <div className="strategy-scope min-h-screen">
+    <main className="strategy-scope min-h-screen">
       <div className="mx-auto max-w-[760px] px-8 pt-10 pb-24">
         <button
           type="button"
@@ -74,7 +74,7 @@ function HorizonEditorPage() {
         </button>
         <EditorBody horizon={horizon} />
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -119,7 +119,7 @@ export function EditorBody({ horizon }: { horizon: Horizon }) {
       <header className="mb-10">
         <div
           className="mb-3 text-[16px] font-semibold"
-          style={{ color: "var(--accent-2)", fontFamily: "var(--font-sans-ui)" }}
+          style={{ color: "var(--accent-2-text)", fontFamily: "var(--font-sans-ui)" }}
         >
           {metaFor(horizon)}
         </div>
@@ -127,7 +127,7 @@ export function EditorBody({ horizon }: { horizon: Horizon }) {
           style={{
             fontFamily: "var(--font-serif-display)",
             fontWeight: 600,
-            fontSize: "calc(72px * var(--display-scale, 1))",
+            fontSize: "calc(clamp(48px, 9vw, 72px) * var(--display-scale, 1))",
             lineHeight: 1.05,
             letterSpacing: "-0.035em",
             color: "var(--ink-1)",
@@ -172,6 +172,7 @@ export function EditorBody({ horizon }: { horizon: Horizon }) {
               cleanest fix. */}
           <div className="relative max-w-[62ch]">
             <MarkdownEditor
+              label={TITLE[horizon]}
               value={row.content}
               onChange={(v) => setContent(horizon, v)}
               onSave={flushNow}

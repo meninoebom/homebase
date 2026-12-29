@@ -44,7 +44,7 @@ function BarMark({ current, total, unit }: { current: number; total: number; uni
   return (
     <div className="mb-[22px] mt-1 flex items-center gap-[14px]">
       <span
-        className="italic whitespace-nowrap"
+        className="whitespace-nowrap"
         style={{
           fontFamily: "var(--font-numeral)",
           fontSize: "16px",
@@ -64,7 +64,7 @@ function BarMark({ current, total, unit }: { current: number; total: number; uni
         />
       </div>
       <span
-        className="italic whitespace-nowrap"
+        className="whitespace-nowrap"
         style={{
           fontFamily: "var(--font-numeral)",
           fontSize: "16px",
@@ -83,7 +83,7 @@ function WeekMark({ todayIndex }: { todayIndex: number }) {
       {WEEK_LABELS.map((l, i) => {
         const isPast = i < todayIndex;
         const isToday = i === todayIndex;
-        const color = isToday ? "var(--accent-1)" : isPast ? "var(--ink-3)" : "var(--ink-4)";
+        const color = isToday ? "var(--accent-1)" : isPast ? "var(--ink-2)" : "var(--ink-3)";
         const borderColor = isToday
           ? "var(--accent-1)"
           : isPast
@@ -92,7 +92,7 @@ function WeekMark({ todayIndex }: { todayIndex: number }) {
         return (
           <div
             key={i}
-            className="flex-1 text-center font-sans text-[10px] font-medium uppercase"
+            className="flex-1 text-center font-sans text-[13px] font-medium uppercase"
             style={{
               borderTop: `2px solid ${borderColor}`,
               color,

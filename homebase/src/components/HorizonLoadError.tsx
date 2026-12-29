@@ -19,7 +19,7 @@ export function HorizonLoadError({ onRetry }: { onRetry?: () => void }) {
       }}
     >
       <p
-        className="font-serif"
+        className="font-sans"
         style={{ fontSize: "15px", lineHeight: 1.55, color: "var(--ink-1)" }}
       >
         This file couldn’t be opened. Its content may still be on disk — don’t edit here until it

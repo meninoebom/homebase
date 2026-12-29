@@ -7,7 +7,7 @@
 export function ConfigWriteErrorBanner() {
   return (
     <div role="alert" className="mb-6 rounded border border-[#FECACA] bg-[#FEF2F2] p-4">
-      <p className="font-serif text-[14px] leading-relaxed text-[#991B1B]">
+      <p className="font-sans text-[14px] leading-relaxed text-[#991B1B]">
         Your last change couldn’t be saved to your folder — it’s shown here but not written to disk.
         Your folder may be disconnected. Reconnect it under <strong>Your folder</strong> below, then
         edit again to retry.

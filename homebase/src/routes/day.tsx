@@ -27,7 +27,7 @@ import { StrategyFs } from "../lib/strategy-fs";
 import { gatherResurfacing, type Resurfaced } from "../lib/reflect/resurface";
 
 // Inter Tight chain — kept inline rather than in @theme so the existing
-// --font-sans / --font-serif tokens remain untouched for code that
+// --font-sans / --font-sans tokens remain untouched for code that
 // still relies on them (CodeMirror reads them too).
 const DAY_SANS =
   "'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif";
@@ -122,7 +122,7 @@ function DayPage() {
           <button
             type="button"
             onClick={() => navigate({ to: "/" })}
-            className="cursor-pointer border-0 bg-transparent p-0 transition-colors hover:text-[#111]"
+            className="cursor-pointer border-0 bg-transparent p-0 py-1.5 transition-colors hover:text-[#111]"
             style={{
               fontFamily: DAY_SANS,
               fontSize: "14px",
@@ -132,7 +132,7 @@ function DayPage() {
           >
             ← Homebase
           </button>
-          <p
+          <h1
             style={{
               fontFamily: DAY_SANS,
               fontSize: "14px",
@@ -142,7 +142,7 @@ function DayPage() {
             }}
           >
             {dateline}
-          </p>
+          </h1>
         </div>
 
         <WeekCompass onOpenWeek={() => navigate({ to: "/horizon/$id", params: { id: "week" } })} />
@@ -193,7 +193,7 @@ function DayPage() {
           <button
             type="button"
             onClick={() => navigate({ to: "/settings" })}
-            className="cursor-pointer border-0 bg-transparent p-0 transition-colors hover:text-[#111]"
+            className="cursor-pointer border-0 bg-transparent p-0 py-1.5 transition-colors hover:text-[#111]"
             style={{ fontSize: "13px", fontWeight: 600, color: "#6B7280" }}
           >
             Customize
@@ -204,7 +204,7 @@ function DayPage() {
           style={{
             fontSize: "13px",
             fontWeight: 500,
-            color: !saving && saveError ? "#B91C1C" : "#9CA3AF",
+            color: !saving && saveError ? "#B91C1C" : "#6B7280",
           }}
         >
           {saveFooterText(saving, saveError, savedLabel)}
@@ -222,13 +222,13 @@ export function EmptyState({ onCustomize }: { onCustomize: () => void }) {
       style={{ fontFamily: DAY_SANS }}
     >
       <p style={{ fontSize: "18px", fontWeight: 500, color: "#6B7280" }}>
-        Your homebase has no slots yet.
+        Your day has no sections yet.
       </p>
       <p
         data-testid="slot-gloss"
-        style={{ fontSize: "14px", color: "#9CA3AF", maxWidth: "38ch", lineHeight: 1.5 }}
+        style={{ fontSize: "14px", color: "#6B7280", maxWidth: "38ch", lineHeight: 1.5 }}
       >
-        A slot is a named section of your day — a prompt, a running workspace, or anything you want
+        A section is a named part of your day: a prompt, a running workspace, or anything you want
         to keep in view.
       </p>
       <button
@@ -379,11 +379,9 @@ export function ResurfacePanel() {
         </h2>
         <span
           style={{
-            fontSize: "11px",
+            fontSize: "13px",
             fontWeight: 600,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            color: "#D1D5DB",
+            color: "#6B7280",
           }}
         >
           {past.label}
@@ -439,11 +437,11 @@ function ConfigRecoveryScreen({
 
         <p
           style={{
-            fontSize: "12px",
+            fontSize: "13px",
             fontWeight: 600,
             letterSpacing: "0.14em",
             textTransform: "uppercase",
-            color: "#9CA3AF",
+            color: "#6B7280",
             margin: "0 0 12px",
           }}
         >
@@ -473,8 +471,8 @@ function ConfigRecoveryScreen({
         >
           Reset to defaults
         </button>
-        <p style={{ fontSize: "13px", color: "#9CA3AF", margin: "12px 0 0" }}>
-          Resetting overwrites homebase.config.json with the standard slot set. Your day-file
+        <p style={{ fontSize: "13px", color: "#6B7280", margin: "12px 0 0" }}>
+          Resetting overwrites homebase.config.json with the standard sections. Your day-file
           content is untouched.
         </p>
       </div>

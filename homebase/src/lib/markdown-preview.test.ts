@@ -75,3 +75,17 @@ describe("extractCollapsedPreview", () => {
     expect(extractCollapsedPreview("# Title")).toBeNull();
   });
 });
+
+describe("inline markdown in previews", () => {
+  it("shows the words without their markup", () => {
+    expect(extractCollapsedPreview("**Pay attention.** Read [this](https://x.test) `now`")).toBe(
+      "Pay attention. Read this now",
+    );
+  });
+
+  it("leaves underscores and asterisks inside words alone", () => {
+    expect(extractCollapsedPreview("rename my_file_name, then 2 * 3 * 4")).toBe(
+      "rename my_file_name, then 2 * 3 * 4",
+    );
+  });
+});

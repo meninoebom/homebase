@@ -39,13 +39,13 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <div className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-6 px-6 text-center">
-        <h1 className="font-serif text-2xl text-[#374151]">Homebase hit a bug.</h1>
-        <p className="font-serif text-[15px] leading-relaxed text-[#6B7280]">
+        <h1 className="font-sans text-2xl text-[#374151]">Homebase hit a bug.</h1>
+        <p className="font-sans text-[15px] leading-relaxed text-[#6B7280]">
           Your writing is safe. Everything you have written is a plain markdown file in your own
           folder, and this failure happened in the app, not on disk. Open the folder in any text
           editor and it is all there.
         </p>
-        <p className="font-serif text-[15px] leading-relaxed text-[#6B7280]">
+        <p className="font-sans text-[15px] leading-relaxed text-[#6B7280]">
           Reloading usually clears it. If it keeps happening, the details below are worth sending
           along with a bug report.
         </p>
@@ -56,7 +56,7 @@ export class ErrorBoundary extends Component<Props, State> {
         >
           Reload
         </button>
-        <p className="font-mono text-[12px] break-words text-[#9CA3AF]">
+        <p className="font-mono text-[13px] break-words text-[#6B7280]">
           {this.state.error.message}
         </p>
       </div>

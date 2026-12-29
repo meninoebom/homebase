@@ -29,7 +29,7 @@ function StrategyAccordion() {
   return (
     <div className="strategy-scope min-h-screen">
       <Masthead onDayClick={() => navigate({ to: "/day" })} />
-      <div className="mx-auto max-w-[1040px] px-10 pt-16 pb-16 md:px-20">
+      <main className="mx-auto max-w-[1040px] px-4 pt-10 pb-16 md:px-20 md:pt-16">
         <div className="toc flex flex-col">
           <HorizonRow horizon="life-values" />
           <HorizonRow horizon="life-goals" />
@@ -43,17 +43,16 @@ function StrategyAccordion() {
               on top, the plain reassurance line beneath. Not centered — a
               footer reads as a quiet baseline, not a banner. */}
           <div className="flex flex-col gap-2 px-4">
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
               <button
                 type="button"
                 onClick={() => navigate({ to: "/settings" })}
-                className="cursor-pointer border-0 bg-transparent p-0 transition-colors hover:text-[var(--ink-1)]"
+                className="cursor-pointer border-0 bg-transparent p-0 py-1.5 transition-colors hover:text-[var(--ink-1)]"
                 style={{
                   fontFamily: "var(--font-sans-ui)",
-                  fontSize: "12px",
+                  fontSize: "14px",
                   fontWeight: 600,
-                  letterSpacing: "0.16em",
-                  textTransform: "uppercase",
+                  letterSpacing: "-0.01em",
                   color: "var(--ink-3)",
                 }}
               >
@@ -62,13 +61,12 @@ function StrategyAccordion() {
               <button
                 type="button"
                 onClick={() => navigate({ to: "/integrations" })}
-                className="cursor-pointer border-0 bg-transparent p-0 transition-colors hover:text-[var(--ink-1)]"
+                className="cursor-pointer border-0 bg-transparent p-0 py-1.5 transition-colors hover:text-[var(--ink-1)]"
                 style={{
                   fontFamily: "var(--font-sans-ui)",
-                  fontSize: "12px",
+                  fontSize: "14px",
                   fontWeight: 600,
-                  letterSpacing: "0.16em",
-                  textTransform: "uppercase",
+                  letterSpacing: "-0.01em",
                   color: "var(--ink-3)",
                 }}
               >
@@ -91,7 +89,7 @@ function StrategyAccordion() {
           </div>
           <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
         </footer>
-      </div>
+      </main>
     </div>
   );
 }

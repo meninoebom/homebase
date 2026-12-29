@@ -32,6 +32,8 @@ import { tags } from "@lezer/highlight";
 import { useEffect, useRef } from "react";
 
 interface MarkdownEditorProps {
+  /** Name a screen reader announces for the writing field. */
+  label: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -47,6 +49,7 @@ interface MarkdownEditorProps {
 }
 
 export function MarkdownEditor({
+  label,
   value,
   onChange,
   placeholder,
@@ -88,6 +91,7 @@ export function MarkdownEditor({
       keymap.of([...defaultKeymap, ...historyKeymap]),
       markdown(),
       syntaxHighlighting(strategyHighlighting),
+      EditorView.contentAttributes.of({ "aria-label": label }),
       checkboxPlugin,
       updateListener,
       EditorView.lineWrapping,
@@ -252,8 +256,7 @@ const strategyTheme = EditorView.theme({
   "&.cm-focused": { outline: "none" },
   ".cm-line": { padding: "1px 0" },
   ".cm-placeholder": {
-    color: "var(--ink-ghost, #C9C0B0)",
-    fontStyle: "italic",
+    color: "var(--ink-3)",
   },
   ".cm-cursor": {
     borderLeftColor: "var(--terracotta, #B8472D)",
@@ -271,8 +274,8 @@ const strategyTheme = EditorView.theme({
   // Checkbox widget styling (Lapham square with terracotta fill on check).
   ".cm-checkbox": {
     display: "inline-block",
-    width: "12px",
-    height: "12px",
+    width: "16px",
+    height: "16px",
     marginRight: "6px",
     border: "1.4px solid var(--ink-faint, #A39A8A)",
     borderRadius: "2px",
@@ -292,10 +295,10 @@ const strategyTheme = EditorView.theme({
   ".cm-checkbox-checked::after": {
     content: '""',
     position: "absolute",
-    left: "2px",
+    left: "4px",
     top: "0",
-    width: "4px",
-    height: "8px",
+    width: "5px",
+    height: "10px",
     border: "solid var(--page, #FAF7F0)",
     borderWidth: "0 1.4px 1.4px 0",
     transform: "rotate(45deg)",

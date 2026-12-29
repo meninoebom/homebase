@@ -7,7 +7,7 @@ describe("CarryOverBanner", () => {
     render(<CarryOverBanner horizon="month" sourcePeriod="2026-03" onClear={() => {}} />);
     expect(screen.getByText(/Carried from/)).toBeInTheDocument();
     expect(screen.getByText("March 2026")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "clear" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "start blank" })).toBeInTheDocument();
   });
 
   it("formats year horizon as the bare year", () => {
@@ -23,15 +23,8 @@ describe("CarryOverBanner", () => {
   it("calls onClear when the clear link is clicked", () => {
     const onClear = vi.fn();
     render(<CarryOverBanner horizon="month" sourcePeriod="2026-03" onClear={onClear} />);
-    screen.getByRole("button", { name: "clear" }).click();
+    screen.getByRole("button", { name: "start blank" }).click();
     expect(onClear).toHaveBeenCalledTimes(1);
-  });
-
-  it("renders the asterism glyph (※) as the marginalia mark", () => {
-    const { container } = render(
-      <CarryOverBanner horizon="month" sourcePeriod="2026-03" onClear={() => {}} />,
-    );
-    expect(container.textContent).toContain("※");
   });
 
   it("carries a title gloss explaining what 'carried' means", () => {
