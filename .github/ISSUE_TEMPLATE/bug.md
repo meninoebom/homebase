@@ -23,7 +23,7 @@ labels: bug
 
 - **Browser:** (Chrome / Edge / Brave / Arc — version if you have it)
 - **OS:** (macOS / Windows / Linux)
-- **Live site or local dev:** (https://meninoebom.github.io/homebase/ or `pnpm dev`)
+- **Live site or local dev:** (https://homebase.you or `pnpm dev`)
 
 ## Anything in your homebase.config.json
 
