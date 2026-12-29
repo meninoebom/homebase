@@ -1,6 +1,4 @@
-// Log file operations — the browser-native replacement for the former Rust
-// commands. Same external contract as the old Tauri-backed log.ts so slot
-// components did not need to change.
+// Day files and workspace state: reading, and the guarded saves.
 //
 // Files live under the FileSystemDirectoryHandle the user picked once on
 // first run (see fs.ts). Layout inside that directory is identical to the
@@ -13,16 +11,8 @@
 
 import { readFile, readNested, writeFile, writeNested } from "./fs";
 
-export interface LogHit {
-  date: string;
-  line: string;
-  section: string | null;
-}
-
-export interface DaySection {
-  slot: string;
-  body: string;
-}
+import { mergeDay, parseDay, serializeDay } from "./day-file";
+import { conflictCopyName, guardedWrite, withWriteLock, type TextFile } from "./safe-write";
 
 export async function readDay(date: string): Promise<string> {
   validateDate(date);
@@ -34,76 +24,82 @@ export async function readState(slot: string): Promise<string> {
   return readNested([slot, "state.md"]);
 }
 
-export async function writeState(slot: string, text: string): Promise<void> {
+/**
+ * Save a workspace slot's standing notes. `base` is the text this tab last
+ * read or wrote; if the file changed underneath, the other version is kept
+ * in a conflict copy whose name is returned.
+ */
+export async function writeState(slot: string, base: string, text: string): Promise<string | null> {
   validateSlot(slot);
-  await writeNested([slot, "state.md"], text);
+  const file: TextFile = {
+    name: "state.md",
+    read: () => readNested([slot, "state.md"]),
+    write: (next) => writeNested([slot, "state.md"], next),
+    writeSibling: (name, copy) => writeNested([slot, name], copy),
+  };
+  return guardedWrite(file, base, text);
 }
 
-export async function appendSection(date: string, slot: string, body: string): Promise<void> {
-  validateDate(date);
-  validateSlot(slot);
-  const existing = await readDay(date);
-  const first = existing.length === 0;
-  const parts: string[] = [];
-  if (first) {
-    parts.push(`# ${humanDate(date)}`, "");
-  } else {
-    parts.push(existing.trimEnd(), "");
-  }
-  parts.push(`## ${slot}`, "", body.trimEnd(), "");
-  await writeFile(`${date}.md`, parts.join("\n"));
+export interface SaveDayInput {
+  /** Each slot's text as this tab last read or wrote it. */
+  base: Record<string, string>;
+  /** Each slot's text in the editor now. An empty string removes the section. */
+  drafts: Record<string, string>;
+  /** The slot ids the day page owns, in display order. */
+  managed: string[];
+}
+
+export interface SaveDayResult {
+  /** What each managed slot holds on disk after this save. */
+  sections: Record<string, string>;
+  /** Slots whose newer text was picked up from disk. */
+  adopted: string[];
+  /** Name of the file holding the other side of a conflict, or null. */
+  conflictFile: string | null;
 }
 
 /**
- * Write the full day file, preserving any pre-existing sections whose
- * slots aren't in the new list. Mirrors save_day_impl from the old Rust
- * backend.
+ * Bring the day file and the editor into agreement. Reads the file as it is
+ * now and merges slot by slot (see mergeDay), so a save from a stale tab
+ * never erases what another tab, app or device wrote. Sections the page does
+ * not own, the title line and any text above the first section pass through
+ * untouched. Writes nothing unless the editor's text differs from the file.
  */
-export async function saveDay(date: string, sections: DaySection[]): Promise<void> {
+export function saveDay(date: string, input: SaveDayInput): Promise<SaveDayResult> {
   validateDate(date);
-  sections.forEach((s) => validateSlot(s.slot));
+  input.managed.forEach(validateSlot);
+  const filename = `${date}.md`;
 
-  const existing = await readDay(date);
-  const existingSections = parseSections(existing);
-  const newSlotNames = new Set(sections.map((s) => s.slot));
+  return withWriteLock(async () => {
+    const raw = await readFile(filename);
+    const merged = mergeDay({
+      disk: parseDay(raw),
+      base: input.base,
+      mine: input.drafts,
+      managed: input.managed,
+      defaultTitle: humanDate(date),
+    });
 
-  let output = `# ${humanDate(date)}\n\n`;
-
-  for (const [slot, body] of existingSections) {
-    if (!newSlotNames.has(slot)) {
-      output += `## ${slot}\n\n${body.trim()}\n\n`;
+    let conflictFile: string | null = null;
+    if (merged.conflicts.length > 0) {
+      conflictFile = conflictCopyName(filename);
+      await writeFile(conflictFile, raw);
     }
-  }
 
-  for (const s of sections) {
-    if (s.body.trim().length > 0) {
-      output += `## ${s.slot}\n\n${s.body.trimEnd()}\n\n`;
-    }
-  }
+    // Only write when the editor actually changes the file. A sync that merely
+    // picks up outside changes must leave the file byte-for-byte alone.
+    if (merged.changed) await writeFile(filename, serializeDay(merged.day));
 
-  await writeFile(`${date}.md`, output.trimEnd() + "\n");
+    return { sections: merged.sections, adopted: merged.adopted, conflictFile };
+  });
 }
 
 export async function readDaySections(date: string): Promise<Record<string, string>> {
-  const md = await readDay(date);
   const out: Record<string, string> = {};
-  for (const [slot, body] of parseSections(md)) {
-    out[slot] = body.trim();
+  for (const section of parseDay(await readDay(date)).sections) {
+    out[section.id] = section.body;
   }
   return out;
-}
-
-export async function grepLogs(pattern: string, dates: string[]): Promise<LogHit[]> {
-  if (pattern.length === 0) throw new Error("empty pattern");
-  const hits: LogHit[] = [];
-  for (const date of dates) {
-    validateDate(date);
-    const content = await readDay(date);
-    if (!content) continue;
-    const hit = firstMatch(content, pattern, date);
-    if (hit) hits.push(hit);
-  }
-  return hits;
 }
 
 export function todayISO(): string {
@@ -117,17 +113,6 @@ export function localDateISO(d: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-export function recentDates(days: number): string[] {
-  const out: string[] = [];
-  const now = new Date();
-  for (let i = 0; i < days; i++) {
-    const d = new Date(now);
-    d.setDate(d.getDate() - i);
-    out.push(localDateISO(d));
-  }
-  return out;
-}
-
 // -- helpers ------------------------------------------------------------
 
 function validateDate(date: string): void {
@@ -137,42 +122,9 @@ function validateDate(date: string): void {
 }
 
 function validateSlot(slot: string): void {
-  if (!slot || slot.includes("/") || slot.includes("\\") || slot.includes("\n")) {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(slot)) {
     throw new Error(`bad slot name: ${slot}`);
   }
-}
-
-function parseSections(md: string): Array<[string, string]> {
-  const sections: Array<[string, string]> = [];
-  let current: string | null = null;
-  let body: string[] = [];
-  for (const line of md.split("\n")) {
-    if (line.startsWith("## ")) {
-      if (current !== null) sections.push([current, body.join("\n")]);
-      current = line.slice(3).trim();
-      body = [];
-    } else if (line.startsWith("# ")) {
-      // day header — skip
-    } else if (current !== null) {
-      body.push(line);
-    }
-  }
-  if (current !== null) sections.push([current, body.join("\n")]);
-  return sections;
-}
-
-function firstMatch(content: string, pattern: string, date: string): LogHit | null {
-  let section: string | null = null;
-  for (const line of content.split("\n")) {
-    if (line.startsWith("## ")) {
-      section = line.slice(3).trim();
-      continue;
-    }
-    if (line.includes(pattern)) {
-      return { date, line: line.trim(), section };
-    }
-  }
-  return null;
 }
 
 function humanDate(iso: string): string {

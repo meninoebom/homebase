@@ -14,6 +14,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
+import { ConflictNotice } from "../components/ConflictNotice";
 import { DayLoadError } from "../components/DayLoadError";
 import { FeedbackLink, FeedbackModal } from "../components/FeedbackModal";
 import { FolderAccessError } from "../components/FolderAccessError";
@@ -61,6 +62,10 @@ function DayPage() {
   const configError = useRitualStore((s) => s.configError);
   const draftsError = useRitualStore((s) => s.draftsError);
   const accessError = useRitualStore((s) => s.accessError);
+  const date = useRitualStore((s) => s.date);
+  const revisions = useRitualStore((s) => s.revisions);
+  const conflictFile = useRitualStore((s) => s.conflictFile);
+  const dismissConflict = useRitualStore((s) => s.dismissConflict);
 
   useEffect(() => {
     // loadToday surfaces every read/write failure internally — config content
@@ -69,17 +74,18 @@ function DayPage() {
     void loadToday();
   }, [loadToday]);
 
-  // Auto-save 800ms after any draft change. Gated on `loaded` so we don't
-  // race-write an empty file before the disk read settles, and on
-  // `!draftsError` / `!accessError` so we never write over a day file that
-  // failed to load or into a folder we can't reach.
+  // Auto-save 800ms after the last keystroke. saveNow itself does nothing
+  // unless a draft changed, and refuses to write over a day that failed to
+  // load or into a folder it can't reach.
   useEffect(() => {
-    if (!loaded || !config || draftsError || accessError) return;
     const timer = setTimeout(() => {
       void saveNow();
     }, 800);
     return () => clearTimeout(timer);
-  }, [drafts, saveNow, loaded, config, draftsError, accessError]);
+  }, [drafts, saveNow]);
+
+  // Leaving the page inside that 800ms must not drop the last words typed.
+  useEffect(() => () => void saveNow(), [saveNow]);
 
   // Folder unreachable is the most fundamental failure (config + drafts both
   // depend on it), so check it before the content-level recovery screens.
@@ -95,7 +101,9 @@ function DayPage() {
     return <DayLoadError onRetry={() => void loadToday()} />;
   }
 
-  const today = new Date();
+  // The dateline shows the day the page is pinned to, which after midnight
+  // can be yesterday until the page rolls over.
+  const today = date ? new Date(`${date}T12:00:00`) : new Date();
   const dateline = today.toLocaleDateString(undefined, {
     weekday: "long",
     month: "long",
@@ -143,6 +151,8 @@ function DayPage() {
 
         <ResurfacePanel />
 
+        {conflictFile && <ConflictNotice file={conflictFile} onDismiss={dismissConflict} />}
+
         {loaded && config && config.slots.length === 0 && (
           <EmptyState onCustomize={() => navigate({ to: "/settings" })} />
         )}
@@ -166,6 +176,7 @@ function DayPage() {
                 </h2>
               ) : null}
               <SlotRenderer
+                key={`${date}:${revisions[slot.id] ?? 0}`}
                 slot={slot}
                 initialDraft={drafts[slot.id] ?? ""}
                 onDraft={(body) => setDraft(slot.id, body)}

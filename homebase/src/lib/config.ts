@@ -10,6 +10,7 @@
 // are not. The settings UI exposes title only; ids are read-only.
 
 import { readFile, writeFile } from "./fs";
+import { stampedName } from "./safe-write";
 
 export const CONFIG_FILENAME = "homebase.config.json";
 
@@ -75,8 +76,6 @@ export function validateConfig(
 
   if (!Array.isArray(value.slots)) {
     issues.push("slots must be an array");
-  } else if (value.slots.length === 0) {
-    issues.push("slots must contain at least one entry");
   } else {
     const seenIds = new Set<string>();
     value.slots.forEach((slot, i) => {
@@ -446,4 +445,15 @@ export async function readConfig(): Promise<ReadConfigResult> {
 /** Write homebase.config.json to the log dir. */
 export async function writeConfig(config: HomebaseConfig): Promise<void> {
   await writeFile(CONFIG_FILENAME, serializeConfig(config));
+}
+
+/**
+ * Copy the config file as it is on disk to a timestamped sibling, e.g.
+ * `homebase.config.backup-20261228-143205.json`. Called before anything
+ * replaces the config wholesale. Does nothing when there is no config.
+ */
+export async function backupConfig(): Promise<void> {
+  const raw = await readFile(CONFIG_FILENAME);
+  if (raw === "") return;
+  await writeFile(stampedName(CONFIG_FILENAME, ".backup"), raw);
 }

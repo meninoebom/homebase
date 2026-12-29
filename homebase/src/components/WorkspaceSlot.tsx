@@ -11,6 +11,7 @@
 // row already covers "what carried over from yesterday" framing.
 
 import { useEffect, useRef, useState } from "react";
+import { ConflictNotice } from "./ConflictNotice";
 import { RitualEditor } from "./RitualEditor";
 import { readState, writeState } from "../lib/log";
 import type { WorkspaceSlotConfig } from "../lib/config";
@@ -27,6 +28,7 @@ export function WorkspaceSlot({ config, initialDraft, onDraft }: WorkspaceSlotPr
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [conflictFile, setConflictFile] = useState<string | null>(null);
   const lastSavedRef = useRef<string>("");
 
   useEffect(() => {
@@ -43,21 +45,48 @@ export function WorkspaceSlot({ config, initialDraft, onDraft }: WorkspaceSlotPr
       });
   }, [config.id]);
 
-  async function handlePersistentBlur() {
-    if (!persistentDirty || persistent === lastSavedRef.current) {
+  // Save shortly after typing stops, on blur, when the tab is hidden and on
+  // unmount. Save-on-blur alone lost the text whenever the tab was closed
+  // with the cursor still in the box.
+  const persistentRef = useRef(persistent);
+  persistentRef.current = persistent;
+  const saveRef = useRef<() => Promise<void>>(async () => {});
+  saveRef.current = async () => {
+    const text = persistentRef.current;
+    if (!loaded || loadError || text === lastSavedRef.current) {
       setPersistentDirty(false);
       return;
     }
     try {
-      await writeState(config.id, persistent);
-      lastSavedRef.current = persistent;
-      setPersistentDirty(false);
+      const conflict = await writeState(config.id, lastSavedRef.current, text);
+      lastSavedRef.current = text;
+      setPersistentDirty(persistentRef.current !== text);
       setSaveError(null);
+      if (conflict) setConflictFile(`${config.id}/${conflict}`);
     } catch (err) {
       console.error("workspace slot: failed to save state", err);
       setSaveError(err instanceof Error ? err.message : String(err));
     }
-  }
+  };
+
+  useEffect(() => {
+    if (!persistentDirty) return;
+    const timer = setTimeout(() => void saveRef.current(), 800);
+    return () => clearTimeout(timer);
+  }, [persistent, persistentDirty]);
+
+  useEffect(() => {
+    const flush = () => {
+      if (document.visibilityState === "hidden") void saveRef.current();
+    };
+    document.addEventListener("visibilitychange", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", flush);
+      void saveRef.current();
+    };
+  }, []);
+
+  const handlePersistentBlur = () => void saveRef.current();
 
   if (!loaded) return null;
 
@@ -86,15 +115,14 @@ export function WorkspaceSlot({ config, initialDraft, onDraft }: WorkspaceSlotPr
           <p className="font-sans text-[10px] uppercase tracking-[0.06em] text-[#D1D5DB]">
             {stateLabel}
           </p>
-          {persistentDirty && (
-            <span className="font-sans text-[10px] italic text-[#9CA3AF]">
-              unsaved — will save on blur
-            </span>
-          )}
+          {persistentDirty && <span className="font-sans text-[10px] text-[#9CA3AF]">saving…</span>}
           {saveError && (
             <span className="font-mono text-[10px] text-[#B91C1C]">save failed: {saveError}</span>
           )}
         </div>
+        {conflictFile && (
+          <ConflictNotice file={conflictFile} onDismiss={() => setConflictFile(null)} />
+        )}
         <textarea
           value={persistent}
           onChange={(e) => {

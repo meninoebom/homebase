@@ -14,6 +14,7 @@
 import { createFileRoute, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { CarryOverBanner } from "../components/CarryOverBanner";
+import { ConflictNotice } from "../components/ConflictNotice";
 import { HorizonInvitation } from "../components/HorizonInvitation";
 import { HorizonLoadError } from "../components/HorizonLoadError";
 import { MarkdownEditor } from "../components/MarkdownEditor";
@@ -85,6 +86,7 @@ export function EditorBody({ horizon }: { horizon: Horizon }) {
   const expandRow = useStrategyStore((s) => s.expandRow);
   const setContent = useStrategyStore((s) => s.setContent);
   const clearCarryOver = useStrategyStore((s) => s.clearCarryOver);
+  const dismissConflict = useStrategyStore((s) => s.dismissConflict);
 
   const { flushNow } = useAutosave(horizon);
 
@@ -99,14 +101,16 @@ export function EditorBody({ horizon }: { horizon: Horizon }) {
     }
   }, [horizon, row.loaded, expandRow]);
 
-  // Flush in-flight buffer on unmount.
+  // Flush on unmount. Reads the store at unmount time: a value captured at
+  // mount would always say "nothing to save".
   useEffect(() => {
     return () => {
-      if (row.dirty) flushNow().catch(() => {});
+      useStrategyStore
+        .getState()
+        .flush(horizon)
+        .catch(() => {});
     };
-    // Subscribed-once cleanup; the latest dirty/flushNow read at unmount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [horizon]);
 
   const showInvitation = !row.carryOver && row.loaded && row.content === "";
 
@@ -145,6 +149,9 @@ export function EditorBody({ horizon }: { horizon: Horizon }) {
         <HorizonLoadError onRetry={() => expandRow(horizon).catch((err) => console.error(err))} />
       ) : (
         <>
+          {row.conflictFile && (
+            <ConflictNotice file={row.conflictFile} onDismiss={() => dismissConflict(horizon)} />
+          )}
           {row.carryOver ? (
             <CarryOverBanner
               horizon={horizon}

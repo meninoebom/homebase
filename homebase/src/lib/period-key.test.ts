@@ -51,6 +51,28 @@ describe("PeriodKey.current", () => {
   });
 });
 
+describe("PeriodKey.current follows the local calendar, not UTC", () => {
+  // Built with the local-time Date constructor, and the suite pins TZ to
+  // America/Los_Angeles (vitest.config.ts), so these instants sit on the far
+  // side of a UTC day boundary: 11:30pm on Dec 31 in Los Angeles is already
+  // Jan 1 in UTC.
+  it("keeps New Year's Eve evening in the old year and month", () => {
+    const newYearsEve = new Date(2026, 11, 31, 23, 30);
+    expect(PeriodKey.current("year", newYearsEve)).toBe("2026");
+    expect(PeriodKey.current("month", newYearsEve)).toBe("2026-12");
+  });
+
+  it("keeps the last evening of a month in that month", () => {
+    const lastEvening = new Date(2026, 3, 30, 18, 0);
+    expect(PeriodKey.current("month", lastEvening)).toBe("2026-04");
+  });
+
+  it("rolls the week over at local Monday midnight", () => {
+    expect(PeriodKey.current("week", new Date(2026, 3, 26, 23, 30))).toBe("2026-W17");
+    expect(PeriodKey.current("week", new Date(2026, 3, 27, 0, 30))).toBe("2026-W18");
+  });
+});
+
 describe("PeriodKey.prior", () => {
   it("subtracts one for year", () => {
     expect(PeriodKey.prior("year", "2026")).toBe("2025");

@@ -1,4 +1,5 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
+import { useKeepInSync } from "../hooks/useKeepInSync";
 
 /*
  * Root layout. Intentionally minimal — no nav bar, no header, no sidebar. The
@@ -11,6 +12,7 @@ export const Route = createRootRoute({
 });
 
 function RootLayout() {
+  useKeepInSync();
   return (
     <div className="min-h-screen bg-paper text-ink font-serif">
       <Outlet />
