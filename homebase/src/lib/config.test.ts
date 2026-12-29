@@ -37,12 +37,13 @@ describe("validateConfig", () => {
     }
   });
 
-  it("rejects an empty slots array", () => {
-    const result = validateConfig({ ...defaultConfig(), slots: [] });
-    expect(result.kind).toBe("schema-error");
-    if (result.kind === "schema-error") {
-      expect(result.issues.some((i) => i.includes("at least one"))).toBe(true);
-    }
+  it("accepts an empty slots array, which the day page renders as its empty state", () => {
+    const result = validateConfig({
+      version: 1,
+      slots: [],
+      briefing: { enabled: true, quotes: [] },
+    });
+    expect(result.kind).toBe("ok");
   });
 
   it("rejects duplicate slot ids", () => {

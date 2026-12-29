@@ -11,6 +11,7 @@
 
 import { create } from "zustand";
 import {
+  backupConfig,
   defaultConfig,
   migrateLoadedConfig,
   readConfig,
@@ -25,8 +26,29 @@ export type ConfigError =
   | { kind: "parse-error"; message: string }
   | { kind: "schema-error"; issues: string[] };
 
+// How long the page must sit untouched before a new calendar day is allowed
+// to replace it. Someone writing through midnight is still writing
+// "today's" entry; the page only rolls over once they have stopped.
+const ROLLOVER_IDLE_MS = 5 * 60 * 1000;
+
 interface RitualState {
+  // The calendar day the page is pinned to. Set when the day loads and used
+  // for every save after that, so a tab left open overnight keeps writing to
+  // the day it was opened on instead of copying it into the next day's file.
+  date: string | null;
   drafts: Record<SlotId, string>;
+  // Each slot's text as this tab last read it from disk or wrote it. The
+  // save compares against this to tell "I changed it" from "something else
+  // changed it" (see mergeDay).
+  base: Record<SlotId, string>;
+  // Bumped for a slot when its text is replaced from disk, so the day page
+  // remounts that slot's editor (the editors read their text once, at mount).
+  revisions: Record<SlotId, number>;
+  dirty: boolean;
+  lastEditAt: number;
+  // Set when a save found the same slot changed here and on disk: the name
+  // of the file holding the other version.
+  conflictFile: string | null;
   config: HomebaseConfig | null;
   configError: ConfigError | null;
   // True when today's day file failed to READ with a real error (not a
@@ -58,7 +80,15 @@ interface RitualState {
 
   loadToday: () => Promise<void>;
   setDraft: (slotId: SlotId, body: string) => void;
+  /** Write unsaved drafts. Does nothing when nothing changed. */
   saveNow: () => Promise<void>;
+  /**
+   * Catch up with the outside world: pick up changes made to today's file
+   * elsewhere, and move to a new day once the date has changed and the page
+   * has been idle. Called when the tab regains focus and on a slow timer.
+   */
+  sync: () => Promise<void>;
+  dismissConflict: () => void;
   resetToDefaults: () => Promise<void>;
 
   /**
@@ -96,8 +126,18 @@ function pickFirstRunConfig(): HomebaseConfig {
   return defaultConfig();
 }
 
+// Saves run one at a time. Each save reads the file, merges and writes; two
+// overlapping in one tab would each merge against a stale read.
+let saveQueue: Promise<void> = Promise.resolve();
+
 export const useRitualStore = create<RitualState>()((set, get) => ({
+  date: null,
   drafts: {},
+  base: {},
+  revisions: {},
+  dirty: false,
+  lastEditAt: 0,
+  conflictFile: null,
   config: null,
   configError: null,
   draftsError: false,
@@ -109,6 +149,10 @@ export const useRitualStore = create<RitualState>()((set, get) => ({
   lastSavedAt: null,
 
   loadToday: async () => {
+    // The day page calls this on every mount. Flush first, or re-reading the
+    // file would throw away drafts typed just before the user navigated away.
+    await get().saveNow();
+    const date = todayISO();
     try {
       // Read config first. Three paths:
       //   - missing → seed a default and use it
@@ -137,7 +181,7 @@ export const useRitualStore = create<RitualState>()((set, get) => ({
       // fields; loaded stays true so the page doesn't hang, and a retry re-reads.
       let sections: Record<SlotId, string>;
       try {
-        sections = await readDaySections(todayISO());
+        sections = await readDaySections(date);
       } catch (err) {
         // A revoked-permission / folder-gone error here means the whole folder
         // is unreachable (it just happened to surface on the day read after the
@@ -156,19 +200,33 @@ export const useRitualStore = create<RitualState>()((set, get) => ({
           configError: null,
           draftsError: true,
           accessError: false,
+          date,
           drafts: {},
+          base: {},
+          dirty: false,
           loaded: true,
         });
         return;
       }
-      set({
+      set((state) => ({
         config,
         configError: null,
         draftsError: false,
         accessError: false,
+        date,
         drafts: sections,
+        base: sections,
+        // A new day gets fresh editors; the same day reloaded keeps counting
+        // so editors holding older text are replaced.
+        revisions: Object.fromEntries(
+          Object.keys({ ...state.revisions, ...sections }).map((id) => [
+            id,
+            (state.revisions[id] ?? 0) + 1,
+          ]),
+        ),
+        dirty: false,
         loaded: true,
-      });
+      }));
     } catch (err) {
       // A real fs failure on the config read / first-run seed write / migration
       // write path (revoked permission, folder moved or deleted). Without this
@@ -182,30 +240,28 @@ export const useRitualStore = create<RitualState>()((set, get) => ({
   setDraft: (slotId, body) => {
     set((state) => ({
       drafts: { ...state.drafts, [slotId]: body },
+      dirty: true,
+      lastEditAt: Date.now(),
     }));
   },
 
   saveNow: async () => {
-    const { drafts } = get();
-    const sections = Object.entries(drafts)
-      .filter(([, body]) => body.trim().length > 0)
-      .map(([slot, body]) => ({ slot, body }));
-    if (sections.length === 0) return;
-    set({ saving: true });
-    try {
-      await saveDay(todayISO(), sections);
-      set({ saving: false, saveError: false, lastSavedAt: Date.now() });
-    } catch (err) {
-      // Autosave runs via `void saveNow()` (day.tsx), so a thrown error here is
-      // an unhandled rejection the user never sees, with the footer still
-      // showing a stale "saved …". Surface it as saveError instead and keep the
-      // drafts intact so the next edit retries. Inline severity on purpose — a
-      // transient save failure shouldn't escalate to the full-page recovery
-      // screen and pull the user out of their editor (#87).
-      console.error("ritual: autosave failed", err);
-      set({ saving: false, saveError: true });
-    }
+    if (!get().dirty) return;
+    await reconcile(get, set);
   },
+
+  sync: async () => {
+    const state = get();
+    if (!state.loaded || !state.config || !state.date) return;
+    if (state.configError || state.draftsError || state.accessError) return;
+    if (state.date !== todayISO() && Date.now() - state.lastEditAt > ROLLOVER_IDLE_MS) {
+      await get().loadToday();
+      return;
+    }
+    await reconcile(get, set);
+  },
+
+  dismissConflict: () => set({ conflictFile: null }),
 
   updateConfig: async (updater) => {
     const current = get().config;
@@ -236,6 +292,10 @@ export const useRitualStore = create<RitualState>()((set, get) => ({
     // re-run loadToday so the page picks up the new config.
     const fresh = defaultConfig();
     try {
+      // Keep what is being replaced. A config that fails to parse is usually
+      // one stray comma away from fine, and a working one holds every section
+      // the user set up.
+      await backupConfig();
       await writeConfig(fresh);
     } catch (err) {
       // The folder became unreachable — don't let the recovery button silently
@@ -248,3 +308,61 @@ export const useRitualStore = create<RitualState>()((set, get) => ({
     await get().loadToday();
   },
 }));
+
+type Get = () => RitualState;
+type Set = (partial: Partial<RitualState> | ((state: RitualState) => Partial<RitualState>)) => void;
+
+/**
+ * Merge the editor's drafts with today's file and write the result. Queued
+ * so only one runs at a time. Never rejects: a failure becomes saveError,
+ * and the drafts stay dirty so the next attempt retries.
+ */
+function reconcile(get: Get, set: Set): Promise<void> {
+  const run = async () => {
+    const { date, config, drafts, base, loaded, draftsError, accessError, configError } = get();
+    // Never write over a day that failed to load or into a folder we can't reach.
+    if (!loaded || !config || !date || draftsError || accessError || configError) return;
+
+    const managed = config.slots.map((slot) => slot.id);
+    const writing = get().dirty;
+    if (writing) set({ saving: true });
+    try {
+      const result = await saveDay(date, { base, drafts, managed });
+      set((state) => {
+        const nextDrafts = { ...state.drafts };
+        const nextBase = { ...state.base };
+        const nextRevisions = { ...state.revisions };
+        for (const id of managed) {
+          const typedDuringSave = (state.drafts[id] ?? "") !== (drafts[id] ?? "");
+          if (result.adopted.includes(id)) {
+            // Text typed into this slot while the save was in flight would be
+            // lost by adopting the disk copy. Leave base alone instead, so the
+            // next save sees both sides changed and keeps a conflict copy.
+            if (typedDuringSave) continue;
+            nextDrafts[id] = result.sections[id];
+            nextRevisions[id] = (state.revisions[id] ?? 0) + 1;
+          }
+          nextBase[id] = result.sections[id];
+        }
+        const dirty = managed.some(
+          (id) => (nextDrafts[id] ?? "").trim() !== (nextBase[id] ?? "").trim(),
+        );
+        return {
+          drafts: nextDrafts,
+          base: nextBase,
+          revisions: nextRevisions,
+          dirty,
+          saving: false,
+          saveError: false,
+          lastSavedAt: writing ? Date.now() : state.lastSavedAt,
+          conflictFile: result.conflictFile ?? state.conflictFile,
+        };
+      });
+    } catch (err) {
+      console.error("ritual: save failed", err);
+      set({ saving: false, saveError: true });
+    }
+  };
+  saveQueue = saveQueue.then(run, run);
+  return saveQueue;
+}
