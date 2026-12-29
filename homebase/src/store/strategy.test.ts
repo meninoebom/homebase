@@ -260,3 +260,68 @@ describe("StrategyStore", () => {
     expect(store.getState().rows["life-values"].saveStatus).toBe("idle");
   });
 });
+
+describe("saving across time and other writers", () => {
+  it("keeps saving to the week the row was opened in after the week ends", async () => {
+    let clock = new Date(2026, 3, 26, 22, 0); // Sunday of ISO week 17
+    const fs = createFakeStrategyFs({ "week-2026-W17.md": "this week" });
+    const store = createStrategyStore(fs, () => clock);
+    await store.getState().expandRow("week");
+
+    clock = new Date(2026, 3, 27, 0, 30); // Monday, week 18
+    store.getState().setContent("week", "this week, finished late");
+    await store.getState().flush("week");
+
+    expect(await fs.read("week-2026-W17.md")).toBe("this week, finished late");
+    expect(await fs.exists("week-2026-W18.md")).toBe(false);
+  });
+
+  it("moves an idle row to the new period, offering the old one as carry-over", async () => {
+    let clock = new Date(2026, 3, 26, 22, 0);
+    const fs = createFakeStrategyFs({ "week-2026-W17.md": "week 17 plan" });
+    const store = createStrategyStore(fs, () => clock);
+    await store.getState().expandRow("week");
+
+    clock = new Date(2026, 3, 27, 8, 0);
+    await store.getState().sync();
+
+    const row = store.getState().rows.week;
+    expect(row.file).toBe("week-2026-W18.md");
+    expect(row.carryOver?.sourcePeriod).toBe("2026-W17");
+    expect(row.expanded).toBe(true);
+  });
+
+  it("picks up a change made elsewhere to a row with no unsaved edits", async () => {
+    const fs = createFakeStrategyFs({ "values.md": "old" });
+    const store = createStrategyStore(fs);
+    await store.getState().expandRow("life-values");
+    await fs.write("values.md", "edited in another app");
+
+    await store.getState().sync();
+    expect(store.getState().rows["life-values"].content).toBe("edited in another app");
+  });
+
+  it("keeps both versions when the file changed underneath unsaved edits", async () => {
+    const fs = createFakeStrategyFs({ "values.md": "old" });
+    const store = createStrategyStore(fs);
+    await store.getState().expandRow("life-values");
+    await fs.write("values.md", "edited in another app");
+    store.getState().setContent("life-values", "edited here");
+
+    await store.getState().flush("life-values");
+    const copy = store.getState().rows["life-values"].conflictFile;
+    expect(copy).toMatch(/^conflict-values-\d{8}-\d{6}\.md$/);
+    expect(await fs.read(copy ?? "")).toBe("edited in another app");
+    expect(await fs.read("values.md")).toBe("edited here");
+  });
+
+  it("flushAll leaves an untouched carry-over unwritten", async () => {
+    const clock = new Date(2026, 3, 27, 8, 0);
+    const fs = createFakeStrategyFs({ "week-2026-W17.md": "week 17 plan" });
+    const store = createStrategyStore(fs, () => clock);
+    await store.getState().prefetchRow("week");
+
+    await store.getState().flushAll();
+    expect(await fs.exists("week-2026-W18.md")).toBe(false);
+  });
+});

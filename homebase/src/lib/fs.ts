@@ -94,6 +94,10 @@ export async function pickHomebaseFolder(): Promise<FileSystemDirectoryHandle> {
   const handle = await window.showDirectoryPicker({ mode: "readwrite" });
   await idbSet(HANDLE_KEY, handle);
   cachedDir = handle;
+  // The remembered folder lives in IndexedDB, which a browser may clear when
+  // disk runs low unless the site has asked to be kept. Losing it never loses
+  // writing (that is in the folder), but it sends the user back through setup.
+  void navigator.storage?.persist?.().catch(() => {});
   return handle;
 }
 
