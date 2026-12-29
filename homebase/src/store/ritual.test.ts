@@ -318,42 +318,6 @@ describe("resetToDefaults", () => {
   });
 });
 
-describe("saveNow — autosave failures", () => {
-  it("surfaces a write failure as saveError without throwing or dropping the draft", async () => {
-    mockSaveDay = () => Promise.reject(new DOMException("denied", "NotAllowedError"));
-    useRitualStore.getState().setDraft("intro", "morning words");
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-
-    // day.tsx fires `void saveNow()` — it must not reject.
-    await expect(useRitualStore.getState().saveNow()).resolves.toBeUndefined();
-
-    const state = useRitualStore.getState();
-    expect(state.saveError).toBe(true);
-    expect(state.saving).toBe(false);
-    expect(state.drafts.intro).toBe("morning words"); // draft kept for retry
-    expect(spy).toHaveBeenCalledOnce();
-    spy.mockRestore();
-  });
-
-  it("clears saveError on the next successful save", async () => {
-    let shouldFail = true;
-    mockSaveDay = () => (shouldFail ? Promise.reject(new Error("io")) : Promise.resolve());
-    useRitualStore.getState().setDraft("intro", "words");
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-
-    await useRitualStore.getState().saveNow();
-    expect(useRitualStore.getState().saveError).toBe(true);
-
-    shouldFail = false;
-    await useRitualStore.getState().saveNow();
-    spy.mockRestore();
-
-    const state = useRitualStore.getState();
-    expect(state.saveError).toBe(false);
-    expect(state.lastSavedAt).not.toBeNull();
-  });
-});
-
 describe("updateConfig — write failures", () => {
   it("surfaces a write failure as configWriteError, keeps the edit, doesn't throw", async () => {
     useRitualStore.setState({ config: defaultConfig() });

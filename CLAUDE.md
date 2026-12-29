@@ -101,6 +101,16 @@ When fanning out multiple build agents in parallel (each in its own git worktree
 
 The lesson for the next parallel run: **partition the fan-out by file ownership, not just by issue.** Before launching, list the files each issue will touch; if two issues touch the same file, build them sequentially (or have the second rebase on the first) rather than concurrently. Trust CI, not the local test run, as the contamination backstop — and after any parallel build, diff each PR for changes outside its declared scope before merging.
 
+### A save must never trust that the file is what this tab last read
+
+The save path lost text in four ways before 2026-12: headings typed in a section were parsed as structure and dropped, clearing a section did not persist, a tab left open overnight wrote yesterday's text into today's file, and any save overwrote whatever another tab or editor had written. All four came from the same two assumptions: that the app is the only writer, and that "now" at save time is the same day as "now" at load time.
+
+The rules that came out of it are in `docs/save-architecture.md`. The short version: pin the date or period at load, re-read before every write, merge instead of overwrite, and never write without an edit. `homebase/src/store/ritual-disk.test.ts` runs the store against an in-memory folder; add a case there for any new way to lose text. jsdom has no File System Access API, so also drive save-path changes in real Chrome before merging (replacing `window.showDirectoryPicker` with `navigator.storage.getDirectory` gives a real handle without the OS picker).
+
+### Tests run in America/Los_Angeles on purpose
+
+`homebase/vitest.config.ts` pins `TZ`. CI runs in UTC, where confusing UTC with the local calendar is invisible; that is how the year and month horizons came to roll over hours early for everyone west of UTC. Build test dates with the local constructor (`new Date(2026, 11, 31, 23, 30)`) when the calendar day matters.
+
 ## After Completing Work
 
 Before wrapping up a non-trivial PR, self-assess:
