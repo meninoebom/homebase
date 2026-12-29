@@ -185,22 +185,32 @@ describe("StrategyStore", () => {
     expect(row.carryOver).toBeNull();
   });
 
-  it("clearCarryOver empties content + dismisses banner + resets loaded for re-trigger", async () => {
-    const store = createStrategyStore(createFakeStrategyFs({ "month-2020-01.md": "ancient" }));
+  it("clearCarryOver leaves an empty page that stays empty and writes no file", async () => {
+    const fs = createFakeStrategyFs({ "month-2020-01.md": "ancient" });
+    const store = createStrategyStore(fs, () => new Date(2020, 1, 10));
     await store.getState().expandRow("month");
     expect(store.getState().rows.month.carryOver).not.toBeNull();
 
     store.getState().clearCarryOver("month");
-    let row = store.getState().rows.month;
-    expect(row.content).toBe("");
-    expect(row.carryOver).toBeNull();
-    expect(row.loaded).toBe(false);
-
-    // Re-trigger by re-expanding: resolver should re-pull the same carry-over.
     await store.getState().expandRow("month");
-    row = store.getState().rows.month;
-    expect(row.content).toBe("ancient");
-    expect(row.carryOver).toEqual({ content: "ancient", sourcePeriod: "2020-01" });
+    await store.getState().flush("month");
+
+    expect(store.getState().rows.month).toMatchObject({ content: "", carryOver: null });
+    expect(await fs.read("month-2020-02.md")).toBeNull();
+  });
+
+  it("clearCarryOver clears the file when the carried text was already saved", async () => {
+    const fs = createFakeStrategyFs({ "month-2020-01.md": "ancient" });
+    const store = createStrategyStore(fs, () => new Date(2020, 1, 10));
+    await store.getState().expandRow("month");
+    await store.getState().flush("month");
+    expect(await fs.read("month-2020-02.md")).toBe("ancient");
+
+    store.getState().clearCarryOver("month");
+    await store.getState().flush("month");
+
+    expect(await fs.read("month-2020-02.md")).toBe("");
+    expect(await fs.read("month-2020-01.md")).toBe("ancient");
   });
 
   it("flush writes content to fs, transitions saveStatus, clears dirty", async () => {

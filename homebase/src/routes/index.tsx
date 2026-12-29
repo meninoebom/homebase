@@ -1,95 +1,95 @@
-// "/" — the strategic accordion as front door of Homebase.
-//
-// Pre-2026-04-30 this route redirected to /morning (the morning ritual was
-// the center of gravity). The strategic-layer plan (#13) flips that: "/"
-// is the strategic accordion — life values, life goals, year, month, week
-// — and the day page is reachable via the Day-row portal. The day page
-// itself was renamed from /morning to /day on 2026-05-15.
-//
-// State preservation across the Day → /day → back round-trip is
-// inherited from Zustand: useStrategyStore is module-scoped, so unmounting
-// and remounting the accordion (route nav out and back) leaves the row
-// state intact. No persist-middleware required for the in-session round-
-// trip; persistent reload state is out of scope for v1.
+// "/": the home page. The layer you are on lives in the URL (?at=week), so the
+// browser's Back button climbs out and the editor can return you to your layer.
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { AboutModal, isFirstVisit, rememberVisit } from "../components/AboutModal";
 import { FeedbackLink, FeedbackModal } from "../components/FeedbackModal";
-import { HorizonRow } from "../components/HorizonRow";
+import { HorizonPanel } from "../components/HorizonPanel";
 import { InstallLink } from "../components/InstallLink";
-import { Masthead } from "../components/Masthead";
+import { Strata } from "../components/Strata";
+import { TodayPanel } from "../components/TodayPanel";
+import { useNow } from "../hooks/useNow";
+import { extractCollapsedPreview } from "../lib/markdown-preview";
+import type { Horizon } from "../lib/period-key";
+import { LAYERS, type LayerId } from "../lib/strata";
+import { useRitualStore } from "../store/ritual";
+import { useStrategyStore } from "../store/strategy";
+
+const HORIZONS = LAYERS.filter((id): id is Horizon => id !== "day");
 
 export const Route = createFileRoute("/")({
-  component: StrategyAccordion,
+  validateSearch: (search: Record<string, unknown>): { at?: Horizon } => {
+    const at = HORIZONS.find((id) => id === search.at);
+    return at ? { at } : {};
+  },
+  component: Home,
 });
 
-function StrategyAccordion() {
+function Home() {
+  const { at = "day" } = Route.useSearch();
   const navigate = useNavigate();
+  const now = useNow();
+  const [aboutOpen, setAboutOpen] = useState(isFirstVisit);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const rows = useStrategyStore((s) => s.rows);
+  const prefetchRow = useStrategyStore((s) => s.prefetchRow);
+  const loadToday = useRitualStore((s) => s.loadToday);
+
+  useEffect(() => {
+    rememberVisit();
+    for (const horizon of HORIZONS) void prefetchRow(horizon);
+    void loadToday();
+  }, [prefetchRow, loadToday]);
+
+  const travel = useCallback(
+    (to: LayerId) => void navigate({ to: "/", search: to === "day" ? {} : { at: to } }),
+    [navigate],
+  );
+
+  const previews = Object.fromEntries(
+    HORIZONS.map((id) => [
+      id,
+      rows[id].loadError ? "Couldn’t be opened" : extractCollapsedPreview(rows[id].content),
+    ]),
+  );
+
   return (
-    <div className="strategy-scope min-h-screen">
-      <Masthead onDayClick={() => navigate({ to: "/day" })} />
-      <main className="mx-auto max-w-[1040px] px-4 pt-10 pb-16 md:px-20 md:pt-16">
-        <div className="toc flex flex-col">
-          <HorizonRow horizon="life-values" />
-          <HorizonRow horizon="life-goals" />
-          <HorizonRow horizon="year" />
-          <HorizonRow horizon="month" />
-          <HorizonRow horizon="week" />
-          <HorizonRow horizon="day" onDayClick={() => navigate({ to: "/day" })} />
-        </div>
-        <footer className="mt-14 pt-5" style={{ borderTop: "1px solid var(--paper-edge)" }}>
-          {/* Left-aligned to the same edge as the row contents (px-4). Actions
-              on top, the plain reassurance line beneath. Not centered — a
-              footer reads as a quiet baseline, not a banner. */}
-          <div className="flex flex-col gap-2 px-4">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-              <button
-                type="button"
-                onClick={() => navigate({ to: "/settings" })}
-                className="cursor-pointer border-0 bg-transparent p-0 py-1.5 transition-colors hover:text-[var(--ink-1)]"
-                style={{
-                  fontFamily: "var(--font-sans-ui)",
-                  fontSize: "14px",
-                  fontWeight: 600,
-                  letterSpacing: "-0.01em",
-                  color: "var(--ink-3)",
-                }}
-              >
-                Customize
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate({ to: "/integrations" })}
-                className="cursor-pointer border-0 bg-transparent p-0 py-1.5 transition-colors hover:text-[var(--ink-1)]"
-                style={{
-                  fontFamily: "var(--font-sans-ui)",
-                  fontSize: "14px",
-                  fontWeight: 600,
-                  letterSpacing: "-0.01em",
-                  color: "var(--ink-3)",
-                }}
-              >
-                Use with AI
-              </button>
-              <FeedbackLink variant="strategic" onOpen={() => setFeedbackOpen(true)} />
-              <InstallLink />
-            </div>
-            <p
-              style={{
-                fontFamily: "var(--font-sans-ui)",
-                fontSize: "13px",
-                fontWeight: 500,
-                letterSpacing: "-0.01em",
-                color: "var(--ink-3)",
-              }}
-            >
-              Everything you write is saved as plain text files in your own folder.
-            </p>
+    <div className="strategy-scope">
+      <Strata
+        at={at}
+        now={now}
+        previews={previews}
+        onTravel={travel}
+        header={
+          <div className="strata__links">
+            <button type="button" onClick={() => setAboutOpen(true)}>
+              About
+            </button>
+            <button type="button" onClick={() => navigate({ to: "/settings" })}>
+              Customize
+            </button>
+            <button type="button" onClick={() => navigate({ to: "/integrations" })}>
+              Use with AI
+            </button>
+            <FeedbackLink variant="strategic" onOpen={() => setFeedbackOpen(true)} />
+            <InstallLink />
           </div>
-          <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
-        </footer>
-      </main>
+        }
+        renderPanel={(id) =>
+          id === "day" ? (
+            <TodayPanel now={now} onOpen={() => navigate({ to: "/day" })} />
+          ) : (
+            <HorizonPanel
+              horizon={id}
+              active={at === id}
+              onOpen={() => navigate({ to: "/horizon/$id", params: { id } })}
+            />
+          )
+        }
+      />
+      {aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}
+      <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </div>
   );
 }

@@ -9,6 +9,8 @@ const section = (patch: object) => ({
   ...patch,
 });
 
+const bullets = (...texts: string[]) => texts.map((text) => ({ text, done: null }));
+
 describe("extractSections", () => {
   it("returns nothing for empty, heading-only, or rule-only content", () => {
     expect(extractSections("")).toEqual([]);
@@ -21,9 +23,9 @@ describe("extractSections", () => {
     const md =
       "What do I want to be good at:\n- piano\n- surfing\n\nWhat do I want to teach?\n- music\n\nKnown for?\n\n- kindness";
     expect(extractSections(md)).toEqual([
-      section({ intro: "What do I want to be good at:", items: ["piano", "surfing"] }),
-      section({ intro: "What do I want to teach?", items: ["music"] }),
-      section({ intro: "Known for?", items: ["kindness"] }),
+      section({ intro: "What do I want to be good at:", items: bullets("piano", "surfing") }),
+      section({ intro: "What do I want to teach?", items: bullets("music") }),
+      section({ intro: "Known for?", items: bullets("kindness") }),
     ]);
   });
 
@@ -36,8 +38,8 @@ describe("extractSections", () => {
 
   it("keeps a heading and the prose beneath it", () => {
     expect(extractSections("## Health\nMove daily.\n- run\n\n## Work\n- write")).toEqual([
-      section({ heading: "Health", intro: "Move daily.", items: ["run"] }),
-      section({ heading: "Work", items: ["write"] }),
+      section({ heading: "Health", intro: "Move daily.", items: bullets("run") }),
+      section({ heading: "Work", items: bullets("write") }),
     ]);
   });
 
@@ -48,18 +50,25 @@ describe("extractSections", () => {
   });
 
   it("handles bullets with no label", () => {
-    expect(extractSections("* one\n* two")).toEqual([section({ items: ["one", "two"] })]);
+    expect(extractSections("* one\n* two")).toEqual([section({ items: bullets("one", "two") })]);
   });
 
   it("marks numbered lists as ordered", () => {
     expect(extractSections("1. one\n2. two")).toEqual([
-      section({ items: ["one", "two"], ordered: true }),
+      section({ items: bullets("one", "two"), ordered: true }),
     ]);
   });
 
-  it("strips checkboxes, and skips nested and empty bullets", () => {
+  it("reads checkboxes as done or not, and skips nested and empty bullets", () => {
     const md = "- [ ] Pending\n  - nested\n  wrapped text\n- \n-\n- [x] Done\n- [ ] ";
-    expect(extractSections(md)).toEqual([section({ items: ["Pending", "Done"] })]);
+    expect(extractSections(md)).toEqual([
+      section({
+        items: [
+          { text: "Pending", done: false },
+          { text: "Done", done: true },
+        ],
+      }),
+    ]);
   });
 
   it("returns every item in a long list", () => {

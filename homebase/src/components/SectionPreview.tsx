@@ -5,7 +5,7 @@
 
 import { ProgressMark } from "./ProgressMark";
 import type { Horizon } from "../lib/period-key";
-import { extractSections, type PreviewSection } from "../lib/markdown-preview";
+import { extractSections, type PreviewItem, type PreviewSection } from "../lib/markdown-preview";
 
 const MAX_ITEMS_PER_LIST = 10;
 
@@ -75,10 +75,8 @@ function SectionBlock({ section }: { section: PreviewSection }) {
           }`}
           style={{ fontSize: "18px", lineHeight: 1.5, color: "var(--ink-2)" }}
         >
-          {visibleItems.map((text, i) => (
-            <li key={i} className="pl-1">
-              {text}
-            </li>
+          {visibleItems.map((item, i) => (
+            <PreviewLine key={i} item={item} />
           ))}
         </List>
       )}
@@ -91,6 +89,32 @@ function SectionBlock({ section }: { section: PreviewSection }) {
         </p>
       )}
     </section>
+  );
+}
+
+function PreviewLine({ item }: { item: PreviewItem }) {
+  if (item.done === null) return <li className="pl-1">{item.text}</li>;
+  return (
+    <li className="-ml-6 flex list-none items-baseline gap-3">
+      <span
+        role="img"
+        aria-label={item.done ? "Done" : "Not done"}
+        className="inline-grid h-[17px] w-[17px] shrink-0 translate-y-[3px] place-items-center rounded-[4px] border-2 border-current"
+      >
+        {item.done && (
+          <svg viewBox="0 0 12 12" className="h-[11px] w-[11px]" aria-hidden="true">
+            <path
+              d="M2 6.5 5 9.5 10 2.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+          </svg>
+        )}
+      </span>
+      <span className={item.done ? "line-through" : undefined}>{item.text}</span>
+    </li>
   );
 }
 

@@ -1,15 +1,13 @@
 // /horizon/:id — full-page editor for one strategic horizon.
 //
-// Reached from the SectionPreview's "Open" action on the
-// accordion at /. Re-uses the same StrategyStore, MarkdownEditor,
+// Reached from a layer on the home page. Re-uses the same StrategyStore, MarkdownEditor,
 // CarryOverBanner, HorizonInvitation, SaveIndicator, and useAutosave
 // hook — the only thing this route adds is the page chrome (back link,
 // title, large-scale layout) and the horizon-id parameter parsing.
 //
 // State preservation across the / → /horizon/:id round-trip is free
-// because useStrategyStore is module-scoped (Zustand). A row that's
-// expanded on / stays expanded on return; content edited here shows
-// up immediately in the row's preview.
+// because useStrategyStore is module-scoped (Zustand). Content edited here shows up
+// immediately in the layer on the home page.
 
 import { createFileRoute, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect } from "react";
@@ -20,7 +18,10 @@ import { HorizonLoadError } from "../components/HorizonLoadError";
 import { MarkdownEditor } from "../components/MarkdownEditor";
 import { SaveIndicator } from "../components/SaveIndicator";
 import { useAutosave } from "../hooks/useAutosave";
+import { useNow } from "../hooks/useNow";
+import { css, daylightAt, hourOf, textOn } from "../lib/daylight";
 import { PeriodKey, type Horizon } from "../lib/period-key";
+import { LAYERS } from "../lib/strata";
 import { useStrategyStore } from "../store/strategy";
 
 export const Route = createFileRoute("/horizon/$id")({
@@ -46,6 +47,7 @@ const TITLE: Record<Horizon, string> = {
 function HorizonEditorPage() {
   const { id } = useParams({ from: "/horizon/$id" });
   const navigate = useNavigate();
+  const now = useNow();
 
   // Validate the route param before treating it as a Horizon. Bad ids
   // bounce back to /.
@@ -58,20 +60,24 @@ function HorizonEditorPage() {
   if (!VALID_HORIZONS.has(id)) return null;
   const horizon = id as Horizon;
 
+  const color = daylightAt(hourOf(now)).layers[LAYERS.indexOf(horizon)];
+
   return (
-    <main className="strategy-scope min-h-screen">
-      <div className="mx-auto max-w-[760px] px-8 pt-10 pb-24">
+    <main className="strategy-scope layer-page" style={{ background: css(color) }}>
+      <div className="mx-auto max-w-[820px]">
         <button
           type="button"
-          onClick={() => navigate({ to: "/" })}
-          className="mb-14 inline-flex cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 py-1.5 text-[15px] font-semibold transition-colors hover:text-[var(--ink-1)]"
-          style={{ color: "var(--ink-3)", fontFamily: "var(--font-sans-ui)" }}
+          onClick={() => navigate({ to: "/", search: { at: horizon } })}
+          className="layer-page__back inline-flex cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 py-2 text-[16px] font-semibold"
+          style={{ color: css(textOn(color)) }}
         >
           <span aria-hidden="true" className="text-[18px]">
             ←
           </span>
           Homebase
         </button>
+      </div>
+      <div className="layer-page__sheet">
         <EditorBody horizon={horizon} />
       </div>
     </main>
@@ -91,7 +97,7 @@ export function EditorBody({ horizon }: { horizon: Horizon }) {
   const { flushNow } = useAutosave(horizon);
 
   // First mount: trigger expandRow so the store loads content + carry-over.
-  // The accordion may have done this already; expandRow is idempotent
+  // The home page may have done this already; expandRow is idempotent
   // when loaded.
   useEffect(() => {
     if (!row.loaded) {
@@ -127,7 +133,7 @@ export function EditorBody({ horizon }: { horizon: Horizon }) {
           style={{
             fontFamily: "var(--font-serif-display)",
             fontWeight: 600,
-            fontSize: "calc(clamp(48px, 9vw, 72px) * var(--display-scale, 1))",
+            fontSize: "calc(clamp(44px, 7vw, 64px) * var(--display-scale, 1))",
             lineHeight: 1.05,
             letterSpacing: "-0.035em",
             color: "var(--ink-1)",
@@ -135,11 +141,7 @@ export function EditorBody({ horizon }: { horizon: Horizon }) {
         >
           {TITLE[horizon]}
         </h1>
-        <div
-          aria-hidden="true"
-          className="mt-7 h-px w-full"
-          style={{ background: "var(--paper-edge)" }}
-        />
+        <div aria-hidden="true" className="mt-7 h-px w-full" style={{ background: "#e5e7eb" }} />
       </header>
 
       {row.loadError ? (
@@ -189,7 +191,6 @@ export function EditorBody({ horizon }: { horizon: Horizon }) {
 }
 
 function metaFor(horizon: Horizon): string {
-  if (horizon === "life-values" || horizon === "life-goals") return "Persistent";
   const key = PeriodKey.current(horizon);
   if (!key) return "";
   return PeriodKey.format(horizon, key);
