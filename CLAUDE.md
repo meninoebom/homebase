@@ -57,6 +57,10 @@ This is the pattern to copy for any future public page (privacy, FAQ). Doing it 
 1. **Add it to `navigateFallbackDenylist`** in `homebase/vite.config.ts`. The service worker registers a navigation fallback bound to the app shell, so without the denylist entry your new static page gets shadowed by the gated SPA for anyone with the worker installed — and only for them, which makes it look intermittent.
 2. **Meta tags don't inherit.** `homebase/index.html` and the welcome page each carry their own `og:`/`twitter:` block; `og:image` must be an absolute URL, since unfurlers don't resolve relative paths. The card itself is `homebase/public/og.png`, excluded from the precache in `vite.config.ts` because only crawlers ever fetch it.
 
+### Nothing may load from, or connect to, another origin
+
+The privacy claim is enforced three ways, and a change that needs an outside resource has to get past all of them on purpose: the production build injects a Content Security Policy (`CONTENT_SECURITY_POLICY` in `homebase/vite.config.ts`, build-only because the dev server needs an inline script), the static welcome page carries the same policy by hand, and `homebase/privacy.test.ts` fails if any shipped file names a host outside its link-only list. Fonts are self-hosted in `homebase/public/fonts/` for this reason. The policy forbids inline scripts, so a new script in `index.html` goes in a file (see `public/spa-restore.js`). After touching any of this, run `vp build && vp preview` and check the browser console: a policy violation only shows in a real build.
+
 ### A rotated `+` reads as `×`, not "collapse"
 
 PR #77 fixed a TOC toggle that used `transform: rotate(45deg)` on a `+` glyph to indicate "expanded." The character is technically still a plus, but visual cognition reads *shape* — a 45°-rotated plus is identical to an X, and X triggers "delete / close / destroy" priors regardless of intent. Brandon flagged it as "I'm afraid to click it because I don't want to lose the things that I've saved."
