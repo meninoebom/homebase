@@ -41,7 +41,7 @@ The two section kinds:
 
 ## Your data stays on your disk
 
-The app is a static site hosted on GitHub Pages. There is no backend, no database, no telemetry. Your writing never leaves your machine. The browser's File System Access API lets the app read and write the folder you pick; that access ends when you close the tab.
+The app is a static site hosted on GitHub Pages. There is no backend, no database, no telemetry. Your writing never leaves your machine. The page loads nothing from any other site (fonts included), and ships a Content Security Policy that makes the browser refuse any connection to another origin, so this is enforced rather than promised. The browser's File System Access API lets the app read and write the folder you pick; that access ends when you close the tab.
 
 For a real backup: `git init` inside your homebase folder and push to a private repo. Diffs over months tell you something interesting about how your thinking shifted.
 

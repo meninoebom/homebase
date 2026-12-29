@@ -1,4 +1,4 @@
-import { defineConfig } from "vite-plus";
+import { defineConfig, type Plugin } from "vite-plus";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
@@ -17,6 +17,42 @@ import { VitePWA } from "vite-plugin-pwa";
 // form) because vp's tool-config loader inspects the default export
 // statically; a function would hide the `fmt` field below.
 const BASE_PATH = process.env.BASE_PATH || "/";
+
+// The promise "nothing you write leaves your machine" as something the
+// browser enforces: with this policy the page cannot load from, or send to,
+// any origin but its own. Added at build time only, because the dev server's
+// hot-reload preamble is an inline script. The static welcome page carries
+// the same policy by hand; privacy.test.ts keeps the two in step.
+// style-src allows inline styles because React style attributes and
+// CodeMirror's injected <style> elements need it; styles cannot exfiltrate
+// under connect-src/img-src/font-src 'self'.
+export const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join("; ");
+
+function contentSecurityPolicy(): Plugin {
+  return {
+    name: "homebase-csp",
+    apply: "build",
+    transformIndexHtml: () => [
+      {
+        tag: "meta",
+        attrs: { "http-equiv": "Content-Security-Policy", content: CONTENT_SECURITY_POLICY },
+        injectTo: "head-prepend",
+      },
+    ],
+  };
+}
 
 // https://viteplus.dev/config
 export default defineConfig({
@@ -42,6 +78,7 @@ export default defineConfig({
     }),
     react(),
     tailwindcss(),
+    contentSecurityPolicy(),
     // PWA: Workbox-backed service worker + Web App Manifest. Lets the app
     // install as a standalone desktop window in Chromium browsers, and
     // caches the app shell so a cold reload (or offline open) is instant.
@@ -79,6 +116,8 @@ export default defineConfig({
         // og.png is a 1200x630 card only ever fetched by link unfurlers, so
         // precaching it would cost every user bandwidth no user benefits from.
         globIgnores: ["**/404.html", "**/og.png"],
+        // woff2 added to the defaults so the self-hosted font is there offline.
+        globPatterns: ["**/*.{js,css,html,woff2}"],
         // /welcome is a static marketing page, not an app route. Without this
         // denylist the app-shell navigation fallback would intercept it and
         // render the gated SPA instead — i.e. the one page a stranger is

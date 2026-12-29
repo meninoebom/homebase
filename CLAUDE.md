@@ -101,6 +101,10 @@ When fanning out multiple build agents in parallel (each in its own git worktree
 
 The lesson for the next parallel run: **partition the fan-out by file ownership, not just by issue.** Before launching, list the files each issue will touch; if two issues touch the same file, build them sequentially (or have the second rebase on the first) rather than concurrently. Trust CI, not the local test run, as the contamination backstop — and after any parallel build, diff each PR for changes outside its declared scope before merging.
 
+### Nothing may load from, or connect to, another origin
+
+The privacy claim is enforced three ways, and a change that needs an outside resource has to get past all of them on purpose: the production build injects a Content Security Policy (`CONTENT_SECURITY_POLICY` in `homebase/vite.config.ts`, build-only because the dev server needs an inline script), the static welcome page carries the same policy by hand, and `homebase/privacy.test.ts` fails if any shipped file names a host outside its link-only list. Fonts are self-hosted in `homebase/public/fonts/` for this reason. The policy forbids inline scripts, so a new script in `index.html` goes in a file (see `public/spa-restore.js`). After touching any of this, run `vp build && vp preview` and check the browser console: a policy violation only shows in a real build.
+
 ## After Completing Work
 
 Before wrapping up a non-trivial PR, self-assess:
