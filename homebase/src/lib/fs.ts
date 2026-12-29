@@ -111,6 +111,27 @@ export async function requestHomebaseFolderPermission(): Promise<FileSystemDirec
   return saved;
 }
 
+/**
+ * False when the remembered folder is gone from where the browser last saw it
+ * (moved, renamed, deleted, or on a drive that is not mounted). Permission
+ * stays "granted" in that case and a read of any one file reports "missing",
+ * so without this check the app renders every note as empty.
+ */
+export async function folderIsReachable(handle: FileSystemDirectoryHandle): Promise<boolean> {
+  try {
+    await handle.keys().next();
+    return true;
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "NotFoundError") return false;
+    throw err;
+  }
+}
+
+/** Name of the remembered folder, for telling the user which one is missing. */
+export async function savedHomebaseFolderName(): Promise<string | null> {
+  return (cachedDir ?? (await loadPersistedHandle()))?.name ?? null;
+}
+
 async function verifyPermission(handle: FileSystemDirectoryHandle): Promise<boolean> {
   const status = await handle.queryPermission({ mode: "readwrite" });
   return status === "granted";
