@@ -17,11 +17,13 @@ import {
   type LayoutPreset,
 } from "../lib/config";
 import {
+  folderIsReachable,
   fsaSupported,
   getSavedHomebaseFolder,
   hasSavedHomebaseFolder,
   pickHomebaseFolder,
   requestHomebaseFolderPermission,
+  savedHomebaseFolderName,
 } from "../lib/fs";
 
 // The static marketing page in public/welcome/. It is the only surface a
@@ -54,6 +56,8 @@ type GateState =
   // handle saved but browser dropped the grant; one click silently
   // reconnects in the common case
   | { kind: "reconnect" }
+  // handle saved and permitted, but the folder is no longer where it was
+  | { kind: "missing"; name: string | null }
   | { kind: "ready" }
   | { kind: "error"; message: string };
 
@@ -68,13 +72,28 @@ export function SetupGate({ children }: { children: React.ReactNode }) {
     (async () => {
       const saved = await getSavedHomebaseFolder();
       if (saved) {
-        setState({ kind: "ready" });
+        setState(await readyOrMissing(saved));
         return;
       }
       const hasSaved = await hasSavedHomebaseFolder();
       setState({ kind: hasSaved ? "reconnect" : "first-run" });
     })();
   }, []);
+
+  const chooseFolder = async () => {
+    try {
+      await pickHomebaseFolder();
+      // A folder that already has a homebase.config.json belongs to
+      // a returning user (or a shared/migrated folder): don't offer
+      // the first-run practice chooser or we'd overwrite their setup.
+      // Only brand-new folders get the starter-practice step.
+      const existing = await readConfig();
+      setState({ kind: existing.kind === "ok" ? "ready" : "choose-practice" });
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
+      setState({ kind: "error", message: String(err) });
+    }
+  };
 
   if (state.kind === "ready") return <>{children}</>;
   if (state.kind === "checking") return null;
@@ -118,20 +137,7 @@ export function SetupGate({ children }: { children: React.ReactNode }) {
           </p>
           <button
             type="button"
-            onClick={async () => {
-              try {
-                await pickHomebaseFolder();
-                // A folder that already has a homebase.config.json belongs to
-                // a returning user (or a shared/migrated folder): don't offer
-                // the first-run practice chooser or we'd overwrite their setup.
-                // Only brand-new folders get the starter-practice step.
-                const existing = await readConfig();
-                setState({ kind: existing.kind === "ok" ? "ready" : "choose-practice" });
-              } catch (err) {
-                if (err instanceof Error && err.name === "AbortError") return;
-                setState({ kind: "error", message: String(err) });
-              }
-            }}
+            onClick={chooseFolder}
             className="rounded bg-[#374151] px-4 py-2 font-sans text-[13px] text-white hover:bg-[#1F2937]"
           >
             Choose folder
@@ -157,7 +163,7 @@ export function SetupGate({ children }: { children: React.ReactNode }) {
             onClick={async () => {
               const handle = await requestHomebaseFolderPermission();
               if (handle) {
-                setState({ kind: "ready" });
+                setState(await readyOrMissing(handle));
                 return;
               }
               // Permission still denied. Fall back to picking again (rare:
@@ -170,6 +176,8 @@ export function SetupGate({ children }: { children: React.ReactNode }) {
           </button>
         </>
       )}
+
+      {state.kind === "missing" && <MissingFolder name={state.name} onChoose={chooseFolder} />}
 
       {state.kind === "error" && (
         <>
@@ -185,6 +193,50 @@ export function SetupGate({ children }: { children: React.ReactNode }) {
         </>
       )}
     </div>
+  );
+}
+
+async function readyOrMissing(handle: FileSystemDirectoryHandle): Promise<GateState> {
+  // Any failure other than "not found" falls through to the app, whose own
+  // error screens name it; the gate only owns the missing-folder case.
+  const reachable = await folderIsReachable(handle).catch(() => true);
+  if (reachable) return { kind: "ready" };
+  return { kind: "missing", name: await savedHomebaseFolderName() };
+}
+
+/**
+ * Shown when the remembered folder has been moved, renamed, or deleted. The
+ * browser still reports permission as granted and reads of single files as
+ * "no such file", so letting the app render would show every note blank,
+ * which looks like lost writing. Exported for tests.
+ */
+export function MissingFolder({ name, onChoose }: { name: string | null; onChoose: () => void }) {
+  return (
+    <>
+      <h1 className="font-serif text-2xl text-[#374151]">Homebase can&rsquo;t find your folder.</h1>
+      <p className="font-serif text-[15px] leading-relaxed text-[#6B7280]">
+        {name ? (
+          <>
+            The folder named <code className="font-mono text-[13px]">{name}</code> is
+          </>
+        ) : (
+          <>Your Homebase folder is</>
+        )}{" "}
+        no longer where it was. It may have been moved, renamed, or deleted, or it lives on a drive
+        that isn&rsquo;t connected.
+      </p>
+      <p className="font-serif text-[15px] leading-relaxed text-[#6B7280]">
+        Homebase never deletes your files, so your writing is wherever the folder went. Choose the
+        folder again to pick up where you left off, or choose a new one to start fresh.
+      </p>
+      <button
+        type="button"
+        onClick={onChoose}
+        className="rounded bg-[#374151] px-4 py-2 font-sans text-[13px] text-white hover:bg-[#1F2937]"
+      >
+        Choose folder
+      </button>
+    </>
   );
 }
 

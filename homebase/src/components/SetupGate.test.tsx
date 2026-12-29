@@ -5,7 +5,7 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { StarterPracticeChooser, UnsupportedBrowser } from "./SetupGate";
+import { MissingFolder, StarterPracticeChooser, UnsupportedBrowser } from "./SetupGate";
 import { layoutPresets } from "../lib/config";
 
 describe("StarterPracticeChooser", () => {
@@ -125,5 +125,20 @@ describe("UnsupportedBrowser", () => {
   it("omits the copy button on desktop, where it would be pointless", () => {
     render(<UnsupportedBrowser mobile={false} />);
     expect(screen.queryByRole("button", { name: /copy link/i })).not.toBeInTheDocument();
+  });
+});
+
+describe("MissingFolder", () => {
+  it("names the folder that went missing and says the writing was not deleted", () => {
+    render(<MissingFolder name="journal" onChoose={() => {}} />);
+    expect(screen.getByText("journal")).toBeInTheDocument();
+    expect(screen.getByText(/never deletes your files/i)).toBeInTheDocument();
+  });
+
+  it("offers to choose the folder again", () => {
+    const onChoose = vi.fn();
+    render(<MissingFolder name={null} onChoose={onChoose} />);
+    fireEvent.click(screen.getByRole("button", { name: /choose folder/i }));
+    expect(onChoose).toHaveBeenCalledOnce();
   });
 });
