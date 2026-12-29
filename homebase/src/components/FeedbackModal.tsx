@@ -40,14 +40,13 @@ export function FeedbackLink({ onOpen, variant = "day" }: FeedbackLinkProps) {
         isStrategic
           ? {
               fontFamily: "var(--font-sans-ui)",
-              fontSize: "12px",
+              fontSize: "14px",
               fontWeight: 600,
-              letterSpacing: "0.16em",
-              textTransform: "uppercase",
+              letterSpacing: "-0.01em",
               color: "var(--ink-3)",
             }
           : {
-              fontSize: "13px",
+              fontSize: "14px",
               fontWeight: 600,
               color: "#6B7280",
             }

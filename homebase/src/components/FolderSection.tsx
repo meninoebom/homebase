@@ -31,14 +31,12 @@ export function FolderSectionView({ folderName, busy, error, onChange }: FolderS
   const name = folderName ?? "your homebase folder";
   return (
     <section className="mt-12">
-      <h2 className="mb-3 font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#9CA3AF]">
-        Your folder
-      </h2>
+      <h2 className="mb-3 font-sans text-[15px] font-semibold text-[#374151]">Your folder</h2>
 
-      <p className="font-serif text-[14px] text-[#111]">
+      <p className="font-sans text-[14px] text-[#111]">
         Saving to <span className="font-mono text-[13px]">{name}/</span>
       </p>
-      <p className="mt-2 font-serif text-[14px] leading-relaxed text-[#6B7280]">
+      <p className="mt-2 font-sans text-[14px] leading-relaxed text-[#6B7280]">
         Your browser only tells Homebase the folder&rsquo;s name, never where it lives on disk. To
         find it, search Finder (or Spotlight) for{" "}
         <span className="font-mono text-[13px]">{name}</span>. To back it up, copy that folder
@@ -54,11 +52,11 @@ export function FolderSectionView({ folderName, busy, error, onChange }: FolderS
         {busy ? "Opening…" : "Change folder…"}
       </button>
       {error && (
-        <p className="mt-2 font-serif text-[14px] leading-relaxed text-[#B91C1C]" role="alert">
+        <p className="mt-2 font-sans text-[14px] leading-relaxed text-[#B91C1C]" role="alert">
           {error}
         </p>
       )}
-      <p className="mt-2 font-serif text-[14px] italic leading-relaxed text-[#9CA3AF]">
+      <p className="mt-2 font-sans text-[14px] leading-relaxed text-[#6B7280]">
         Changing the folder points Homebase at a new location and reloads. Existing files
         aren&rsquo;t moved &mdash; copy them over first if you want to keep them.
       </p>

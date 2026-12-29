@@ -102,10 +102,8 @@ function DayRow({ onDayClick }: { onDayClick?: () => void }) {
       <button
         type="button"
         onClick={onDayClick}
-        className="day-row-button group grid w-full cursor-pointer items-center px-4 text-left transition-colors hover:bg-[var(--paper-3)]"
+        className="toc-row day-row-button group grid w-full cursor-pointer items-center px-4 text-left transition-colors hover:bg-[var(--paper-3)]"
         style={{
-          gridTemplateColumns: "1fr auto 36px",
-          gap: "24px",
           paddingTop: "var(--row-pad-y)",
           paddingBottom: "var(--row-pad-y)",
         }}
@@ -115,7 +113,7 @@ function DayRow({ onDayClick }: { onDayClick?: () => void }) {
           style={{
             fontFamily: "var(--font-serif-display)",
             fontWeight: 600,
-            fontSize: `calc(${DEPTH.day.size}px * var(--display-scale, 1))`,
+            fontSize: `calc(${DEPTH.day.size}px * var(--row-scale) * var(--display-scale, 1))`,
             lineHeight: 1,
             letterSpacing: "-0.035em",
             color: DEPTH.day.color,
@@ -123,10 +121,10 @@ function DayRow({ onDayClick }: { onDayClick?: () => void }) {
         >
           {TITLE.day}
         </h2>
-        <span aria-hidden="true" />
+        <span aria-hidden="true" className="toc-row__meta" />
         <span
           aria-hidden="true"
-          className="row-day-arrow text-right transition-transform duration-200 group-hover:translate-x-[4px]"
+          className="toc-row__icon row-day-arrow text-right transition-transform duration-200 group-hover:translate-x-[4px]"
           style={{
             fontFamily: "var(--font-sans-ui)",
             fontSize: "28px",
@@ -186,10 +184,9 @@ function StrategyRow({ horizon }: { horizon: Exclude<Horizon | "day", "day"> }) 
       <button
         type="button"
         onClick={onToggle}
-        className="grid w-full cursor-pointer items-center px-4 text-left transition-colors hover:bg-[var(--paper-3)]"
+        aria-expanded={row.expanded}
+        className="toc-row grid w-full cursor-pointer items-center px-4 text-left transition-colors hover:bg-[var(--paper-3)]"
         style={{
-          gridTemplateColumns: "1fr auto 36px",
-          gap: "24px",
           paddingTop: "var(--row-pad-y)",
           paddingBottom: "var(--row-pad-y)",
         }}
@@ -198,7 +195,7 @@ function StrategyRow({ horizon }: { horizon: Exclude<Horizon | "day", "day"> }) 
           style={{
             fontFamily: "var(--font-serif-display)",
             fontWeight: 600,
-            fontSize: `calc(${DEPTH[horizon].size}px * var(--display-scale, 1))`,
+            fontSize: `calc(${DEPTH[horizon].size}px * var(--row-scale) * var(--display-scale, 1))`,
             lineHeight: 1,
             letterSpacing: "-0.035em",
             color: DEPTH[horizon].color,
@@ -207,12 +204,12 @@ function StrategyRow({ horizon }: { horizon: Exclude<Horizon | "day", "day"> }) 
           {TITLE[horizon]}
         </h2>
         <span
-          className="whitespace-nowrap"
+          className="toc-row__meta whitespace-nowrap"
           style={{
             fontFamily: "var(--font-sans-ui)",
             fontSize: "16px",
             fontWeight: 600,
-            color: "var(--accent-2)",
+            color: "var(--accent-2-text)",
           }}
         >
           {row.carryOver && horizon !== "life-values" && horizon !== "life-goals" ? (
@@ -227,7 +224,7 @@ function StrategyRow({ horizon }: { horizon: Exclude<Horizon | "day", "day"> }) 
         </span>
         <span
           aria-hidden="true"
-          className="text-right"
+          className="toc-row__icon text-right"
           style={{
             fontFamily: "var(--font-sans-ui)",
             fontSize: "28px",
@@ -240,13 +237,12 @@ function StrategyRow({ horizon }: { horizon: Exclude<Horizon | "day", "day"> }) 
         </span>
         {collapsedPreview && (
           <span
+            className="toc-row__preview"
             style={{
-              gridColumn: 1,
-              gridRow: 2,
               marginTop: "8px",
               minWidth: 0,
               fontFamily: "var(--font-sans-ui)",
-              fontSize: "15px",
+              fontSize: "16px",
               fontWeight: 500,
               lineHeight: 1.4,
               color: "var(--ink-3)",

@@ -107,8 +107,7 @@ export function IntegrationsContent({
         <button
           type="button"
           onClick={onBack}
-          className="mb-10 inline-flex cursor-pointer items-center gap-3 border-0 bg-transparent p-0 py-1.5 font-sans text-[11px] font-medium uppercase text-[#6B7280] hover:text-[#111]"
-          style={{ letterSpacing: "0.24em" }}
+          className="mb-10 inline-flex cursor-pointer items-center gap-3 border-0 bg-transparent p-0 py-1.5 font-sans text-[13px] font-semibold text-[#6B7280] hover:text-[#111]"
         >
           <span aria-hidden="true">←</span>
           Done
@@ -148,7 +147,7 @@ export function IntegrationsContent({
               {primerError}
             </p>
           )}
-          <p className="mt-2 font-sans text-[13px] leading-relaxed text-[#9CA3AF]">
+          <p className="mt-2 font-sans text-[13px] leading-relaxed text-[#6B7280]">
             Tip: you can also save this primer as a file in your folder so any agent picks it up
             automatically. Edit it to sound like the kind of reflection you actually want.
           </p>
@@ -176,7 +175,7 @@ export function IntegrationsContent({
         </Section>
 
         <p
-          className="mt-16 border-t pt-5 font-sans text-[13px] leading-relaxed text-[#9CA3AF]"
+          className="mt-16 border-t pt-5 font-sans text-[13px] leading-relaxed text-[#6B7280]"
           style={{ borderColor: "#F3F4F6" }}
         >
           Homebase has no server and no account. These tools just make it easy to hand your own
@@ -190,9 +189,7 @@ export function IntegrationsContent({
 function Section({ heading, children }: { heading: string; children: React.ReactNode }) {
   return (
     <section className="mb-12">
-      <h2 className="mb-3 font-sans text-[13px] font-semibold uppercase tracking-[0.14em] text-[#9CA3AF]">
-        {heading}
-      </h2>
+      <h2 className="mb-3 font-sans text-[17px] font-semibold text-[#374151]">{heading}</h2>
       {children}
     </section>
   );

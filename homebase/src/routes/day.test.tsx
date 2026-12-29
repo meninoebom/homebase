@@ -25,16 +25,16 @@ describe("saveFooterText", () => {
 });
 
 describe("EmptyState", () => {
-  it("carries a one-sentence gloss explaining what a slot is", () => {
+  it("carries a one-sentence gloss explaining what a section is", () => {
     render(<EmptyState onCustomize={() => {}} />);
-    // The gloss must explain "slot" in plain words — not just restate the headline.
+    // The gloss must explain "section" in plain words — not just restate the headline.
     expect(screen.getByTestId("slot-gloss")).toBeInTheDocument();
-    expect(screen.getByTestId("slot-gloss").textContent).toMatch(/slot/i);
+    expect(screen.getByTestId("slot-gloss").textContent).toMatch(/section/i);
   });
 
   it("renders the headline and customize button alongside the gloss", () => {
     render(<EmptyState onCustomize={() => {}} />);
-    expect(screen.getByText(/no slots yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/no sections yet/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /customize/i })).toBeInTheDocument();
   });
 });

@@ -17,6 +17,15 @@ const ITEM_RE = /^(?:[-*]|(\d+)\.)(?:\s+(.*))?$/;
 const CHECKBOX_RE = /^\[[ xX]\]\s*/;
 const RULE_RE = /^([-*_])(?:\s*\1){2,}$/;
 
+/** The preview is plain text, so `**bold**` and links show their words only. */
+function plain(text: string): string {
+  return text
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/(\*\*|__|~~)(?=\S)(.+?)(?<=\S)\1/g, "$2")
+    .replace(/(?<![\w*])([*_])(?=\S)([^*_]+?)(?<=\S)\1(?![\w*])/g, "$2")
+    .replace(/`([^`]+)`/g, "$1");
+}
+
 export function extractSections(content: string): PreviewSection[] {
   const sections: PreviewSection[] = [];
   let paragraphOpen = false;
@@ -39,7 +48,7 @@ export function extractSections(content: string): PreviewSection[] {
     const heading = HEADING_RE.exec(line);
     if (heading) {
       paragraphOpen = false;
-      startSection(heading[1], null);
+      startSection(plain(heading[1]), null);
       continue;
     }
 
@@ -52,16 +61,16 @@ export function extractSections(content: string): PreviewSection[] {
       if (text === "") continue;
       const section = current ?? startSection(null, null);
       if (section.items.length === 0) section.ordered = item[1] !== undefined;
-      section.items.push(text);
+      section.items.push(plain(text));
       continue;
     }
 
     if (paragraphOpen && current) {
-      current.intro = `${current.intro} ${line}`;
+      current.intro = `${current.intro} ${plain(line)}`;
     } else if (current && current.intro === null && current.items.length === 0) {
-      current.intro = line;
+      current.intro = plain(line);
     } else {
-      startSection(null, line);
+      startSection(null, plain(line));
     }
     paragraphOpen = true;
   }

@@ -94,7 +94,7 @@ export function Masthead({ onDayClick }: { onDayClick?: () => void }) {
         }}
       />
 
-      <div className="relative mx-auto max-w-[1040px] px-10 md:px-20">
+      <div className="relative mx-auto max-w-[1040px] px-4 md:px-20">
         {/* Slim bar — always visible. Single-line elements, vertically
             centered, so nothing floats off-axis. px-4 matches the accordion
             rows so the wordmark shares one left edge with the titles below. */}
@@ -144,7 +144,7 @@ export function Masthead({ onDayClick }: { onDayClick?: () => void }) {
               }}
             >
               {open ? "Close" : "About"}
-              <span aria-hidden="true" style={{ fontSize: "11px" }}>
+              <span aria-hidden="true" style={{ fontSize: "13px" }}>
                 {open ? "▴" : "▾"}
               </span>
             </button>

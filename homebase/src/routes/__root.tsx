@@ -14,7 +14,7 @@ export const Route = createRootRoute({
 function RootLayout() {
   useKeepInSync();
   return (
-    <div className="min-h-screen bg-paper text-ink font-serif">
+    <div className="min-h-screen bg-paper text-ink font-sans">
       <Outlet />
     </div>
   );

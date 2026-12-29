@@ -24,6 +24,8 @@ import {
 import { tags } from "@lezer/highlight";
 
 interface RitualEditorProps {
+  /** Name a screen reader announces for the writing field. */
+  label: string;
   initialContent: string;
   onChange: (content: string) => void;
   placeholderText?: string;
@@ -31,6 +33,7 @@ interface RitualEditorProps {
 }
 
 export function RitualEditor({
+  label,
   initialContent,
   onChange,
   placeholderText,
@@ -55,6 +58,7 @@ export function RitualEditor({
       keymap.of([...defaultKeymap, ...historyKeymap]),
       markdown(),
       syntaxHighlighting(ritualHighlighting),
+      EditorView.contentAttributes.of({ "aria-label": label }),
       updateListener,
       EditorView.lineWrapping,
       hubTheme,
