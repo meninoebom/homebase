@@ -140,6 +140,25 @@ describe("the day page never loses writing", () => {
     expect(files.get(copy ?? "")).toContain("edited in a text editor");
   });
 
+  it("keeps unsaved text when a save fails and the page is opened again", async () => {
+    await store().loadToday();
+    store().setDraft("today", "could not be written yet");
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    failWrites = true;
+    await store().loadToday();
+    expect(store().drafts.today).toBe("could not be written yet");
+
+    vi.setSystemTime(new Date(2026, 11, 29, 9, 0));
+    await store().sync();
+    expect(store().date).toBe("2026-12-28");
+    expect(store().drafts.today).toBe("could not be written yet");
+
+    failWrites = false;
+    await store().sync();
+    spy.mockRestore();
+    expect(files.get("2026-12-28.md")).toContain("could not be written yet");
+  });
+
   it("surfaces a failed write and saves on the next attempt", async () => {
     await store().loadToday();
     store().setDraft("today", "words");

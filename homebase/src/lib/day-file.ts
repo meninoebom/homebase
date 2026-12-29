@@ -34,7 +34,8 @@ export interface DayFile {
 }
 
 export function parseDay(text: string): DayFile {
-  const lines = text.split("\n");
+  // Windows line endings: a file saved by a Windows editor must still parse.
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
   let title: string | null = null;
   let start = 0;
   const firstContent = lines.findIndex((line) => line.trim().length > 0);

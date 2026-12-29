@@ -39,6 +39,13 @@ describe("day file format", () => {
   });
 });
 
+describe("files touched by other editors", () => {
+  it("parses a file saved with Windows line endings", () => {
+    const day = parseDay("# T\r\n\r\n## today\r\n\r\nbody\r\n");
+    expect(day.sections).toEqual([{ id: "today", body: "body" }]);
+  });
+});
+
 describe("mergeDay", () => {
   const merge = (
     disk: string,

@@ -153,6 +153,11 @@ export const useRitualStore = create<RitualState>()((set, get) => ({
     // file would throw away drafts typed just before the user navigated away.
     await get().saveNow();
     const date = todayISO();
+    // Still dirty means that save failed. Unsaved text from another day has
+    // nowhere to go if the page moves on, so stay on that day; the next sync
+    // retries. (Unsaved text from this same day is kept further down.)
+    const unsaved = get();
+    if (unsaved.dirty && unsaved.saveError && unsaved.date && unsaved.date !== date) return;
     try {
       // Read config first. Three paths:
       //   - missing → seed a default and use it
@@ -204,6 +209,21 @@ export const useRitualStore = create<RitualState>()((set, get) => ({
           drafts: {},
           base: {},
           dirty: false,
+          loaded: true,
+        });
+        return;
+      }
+      const keepDrafts = get().dirty && get().date === date;
+      if (keepDrafts) {
+        // The flush above failed, so the editors hold text the disk does not.
+        // Keep it and only refresh what we know of the disk; the next save
+        // merges the two.
+        set({
+          config,
+          configError: null,
+          draftsError: false,
+          accessError: false,
+          base: sections,
           loaded: true,
         });
         return;
