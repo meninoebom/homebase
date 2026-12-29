@@ -95,6 +95,12 @@ export const PeriodKey = {
    */
   current(horizon: Horizon, now: Date = new Date()): string | null {
     if (!isTimeBound(horizon)) return null;
+    // Local calendar getters on purpose. keyOf reads UTC fields, which is
+    // right for the noon-UTC anchors prior() and format() build but wrong for
+    // the wall clock: in Los Angeles the evening of Dec 31 is already next
+    // year in UTC, and the year would roll over hours early.
+    if (horizon === "year") return String(now.getFullYear());
+    if (horizon === "month") return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
     return keyOf(horizon, now);
   },
 
