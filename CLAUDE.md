@@ -40,11 +40,9 @@ PR #38 fixed a bug where this caused "How do you want to live? Begin anywhere." 
 
 If you ever need a reactive placeholder, the CodeMirror-idiomatic fix is a `Compartment` and a second `useEffect([placeholder])` that calls `view.dispatch({ effects: compartment.reconfigure(...) })`. Or remount the editor via React `key`.
 
-### About is a header disclosure, not a route (the `/about` page is gone)
+### About is a dialog on `/`, not a route
 
-The standalone `/about` route was removed in the sotol-fishhook cover redesign (2026-06). "About" is now an expand/collapse panel inside the `Masthead` rust band on `/`: a slim functional bar by default that opens to reveal the concentric `HorizonEmblem` plus a succinct "what Homebase is" + how-to-start. First load auto-opens it once via a localStorage flag (`homebase.seenIntro` in `Masthead.tsx`); the user reopens it any time with the About toggle.
-
-Because About is no longer a public, pre-gate route, `SetupGate.isPublicRoute()` was deleted with it — *every React route* now sits behind the folder picker.
+`AboutModal` opens by itself on the first visit (localStorage flag `homebase.seenIntro`) and from the About link after that. There is no `/about` page, so *every React route* sits behind the folder picker.
 
 ### Public pages live in `public/`, not in the router
 
@@ -63,11 +61,7 @@ The privacy claim is enforced three ways, and a change that needs an outside res
 
 ### A rotated `+` reads as `×`, not "collapse"
 
-PR #77 fixed a TOC toggle that used `transform: rotate(45deg)` on a `+` glyph to indicate "expanded." The character is technically still a plus, but visual cognition reads *shape* — a 45°-rotated plus is identical to an X, and X triggers "delete / close / destroy" priors regardless of intent. Brandon flagged it as "I'm afraid to click it because I don't want to lose the things that I've saved."
-
-The fix is dumb and right: swap glyphs (`+` ↔ `−`), don't rotate. If you find yourself reaching for a rotation to communicate state change on an interactive control, ask whether the rotated form will be mistaken for a different glyph entirely. Especially watch for: `+` → `×`, `−` → `|`, arrows that flip into different arrow directions.
-
-Code pointer: `homebase/src/components/HorizonRow.tsx`, the `toc-row__icon` span.
+PR #77 fixed a toggle that rotated a `+` by 45° to mean "expanded". Shape beats intent: a rotated plus is an X, and X means delete. Brandon was afraid to click it. Swap glyphs (`+` and `−`) instead of rotating one, and check any rotated control for a shape that already means something else.
 
 ### Auto-merge eats subsequent pushes to the same branch
 
@@ -75,21 +69,16 @@ The auto-merge workflow (`gh pr merge --auto --squash`) is great for CI-gated me
 
 The fix when you catch it: branch off the latest `origin/main`, cherry-pick the orphaned commit, open a fresh PR. PR #77 followed this pattern. The lesson: after running `gh pr merge --auto`, treat that branch as frozen — if you have a follow-up, branch off main fresh rather than pushing more commits to the same name.
 
-### Two rooms, two registers — and now both speak Inter Tight
+### The home page is a cut through a sphere, and up means today
 
-The strategic cover at `/` and the day page at `/day` (renamed from `/morning` on 2026-05-15) deliberately have different backgrounds — warm bone for the cover, white for the writing surface. Both share Inter Tight as the type system but apply it at different scales. If you're adding a new screen, ask which "room" it belongs to:
+`/` (`homebase/src/components/Strata.tsx`) puts today on the surface and life values at the core. An earlier sketch had it the other way up and read as today being buried: on a screen, lower means underneath. Keep that direction.
 
-- **Strategic / cover surface** (`/`, `/horizon/$id`): warm bone (`--paper-1: #ECE6DA`), marigold accent (`--accent-2: #C18A2A`), Inter Tight at confident scales. Since the sotol-fishhook redesign (2026-06) the `/` cover *leads* with a full-bleed **rust** (`--accent-1: #7a2618`) hero band (`Masthead`) above the bone accordion — see the cream-on-rust gotcha below.
-- **Writing surface** (`/day`, anywhere with a CodeMirror editor): white, Inter Tight at 18px body, no italics in the chrome. Italic is reserved for markdown semantics that the user typed.
+- **Color carries the time of day, and nothing else does.** `homebase/src/lib/daylight.ts` holds the whole palette. Trees, a house, a sun and stars were tried and taken out on purpose. The core is the one color that never changes.
+- **Text color is computed, never chosen.** `textOn()` picks black or white for each layer, and `daylight.test.ts` checks 4.5:1 every ten minutes around the clock, including where the core glows through the goals layer. Components inside a layer inherit it because `.strata__panel` points the `--ink-*` and `--accent-*` tokens at `currentColor`; a hardcoded color in there will vanish at some hour.
+- **`draw()` owns the moving attributes.** Travel changes about sixty attributes a frame, so it writes to the DOM through `data-part` lookups and React renders only the contents. Don't also set those attributes in JSX, or a render mid-travel will fight the animation.
+- **The layer is in the URL** (`/?at=week`), so Back climbs out and the editor returns you to your layer.
 
-Don't try to unify them — they're intentionally different rooms in the same magazine.
-
-### Cream-on-rust hero + the perspective-taper accordion
-
-The `/` cover redesign (sotol-fishhook, 2026-06, after Everlaw's landing page) layers two ideas on top of the bone accordion:
-
-- **Cream-on-rust hero band** (`Masthead.tsx`, `HorizonEmblem.tsx`). The `strategy-scope` tokens are tuned for *dark ink on bone*; inside the saturated rust band you must flip to bone text on rust. Those inversions are hardcoded as `HERO_*` constants at the top of `Masthead.tsx` (e.g. `HERO_TEXT = var(--paper-1)`) rather than tokens — don't reach for `--ink-*` inside the band, it'll vanish.
-- **Perspective taper** (`HorizonRow.tsx`, the `DEPTH` map). The six rows are *horizons*: the far ones (Life values) render small and pale at the top, growing and darkening down to **Today** — largest, rust-solid, the base. Row title size + color come from `DEPTH[horizon]`, not a single shared size. The old `01–06` numerals and the right-hand "Open today's page" label were dropped; labels are deictic ("This year / This month / This week / Today"), and the meta column (2026, June 2026, …) is marigold. If you add a horizon, add a `DEPTH` entry or it won't size.
+Writing surfaces (`/day`, and the sheet on `/horizon/$id`) stay white with Inter Tight at 18px body. Italic is reserved for markdown the user typed.
 
 ### A moved or deleted folder still reports permission "granted"
 

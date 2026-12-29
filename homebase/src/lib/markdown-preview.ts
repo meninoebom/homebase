@@ -4,17 +4,23 @@
 // lists with plain lines ("What do I want to teach?") as often as with `#`
 // headings, so both work as labels.
 
+export interface PreviewItem {
+  text: string;
+  /** Null when the line is an ordinary bullet rather than a checkbox. */
+  done: boolean | null;
+}
+
 export interface PreviewSection {
   heading: string | null;
   /** First paragraph: prose under the heading, or the list's label when there is no heading. */
   intro: string | null;
-  items: string[];
+  items: PreviewItem[];
   ordered: boolean;
 }
 
 const HEADING_RE = /^#{1,6}\s+(.*?)\s*#*$/;
 const ITEM_RE = /^(?:[-*]|(\d+)\.)(?:\s+(.*))?$/;
-const CHECKBOX_RE = /^\[[ xX]\]\s*/;
+const CHECKBOX_RE = /^\[([ xX])\]\s*/;
 const RULE_RE = /^([-*_])(?:\s*\1){2,}$/;
 
 /** The preview is plain text, so `**bold**` and links show their words only. */
@@ -61,7 +67,8 @@ export function extractSections(content: string): PreviewSection[] {
       if (text === "") continue;
       const section = current ?? startSection(null, null);
       if (section.items.length === 0) section.ordered = item[1] !== undefined;
-      section.items.push(plain(text));
+      const box = CHECKBOX_RE.exec(item[2] ?? "");
+      section.items.push({ text: plain(text), done: box ? box[1] !== " " : null });
       continue;
     }
 
@@ -84,5 +91,5 @@ export function extractSections(content: string): PreviewSection[] {
 /** Single faint line shown under a collapsed row's title. */
 export function extractCollapsedPreview(content: string): string | null {
   const [first] = extractSections(content) as (PreviewSection | undefined)[];
-  return first?.intro ?? first?.items[0] ?? null;
+  return first?.intro ?? first?.items[0]?.text ?? null;
 }

@@ -74,7 +74,7 @@ If you do add one:
 1. Extend `SlotConfig` and `validateSlot` in [`homebase/src/lib/config.ts`](homebase/src/lib/config.ts).
 2. Add a generic component in [`homebase/src/components/`](homebase/src/components/).
 3. Wire it into the dispatch in [`homebase/src/routes/day.tsx`](homebase/src/routes/day.tsx) and the settings edit form in [`homebase/src/routes/settings.tsx`](homebase/src/routes/settings.tsx).
-4. Document it in the About panel (`homebase/src/components/Masthead.tsx`).
+4. Document it in the About panel (`homebase/src/components/AboutModal.tsx`).
 
 ## Architecture pointers
 
@@ -82,7 +82,7 @@ If you do add one:
 - **State** — Zustand stores in `homebase/src/store/`. The ritual store (`store/ritual.ts`) owns daily drafts + the user's HomebaseConfig.
 - **Filesystem** — `homebase/src/lib/fs.ts` is the File System Access API wrapper. The picked directory handle is persisted in IndexedDB across reloads.
 - **Config** — `homebase/src/lib/config.ts` is the schema, validator, and disk I/O for `homebase.config.json`. Slot ids are stable; titles/prompts are mutable.
-- **Strategy accordion** — `homebase/src/components/HorizonRow.tsx` and `homebase/src/store/strategy.ts`. Carry-over logic is in `homebase/src/lib/carry-over-resolver.ts`.
+- **Home page** — `homebase/src/components/Strata.tsx`, `homebase/src/lib/daylight.ts` (colors) and `homebase/src/store/strategy.ts`. Carry-over logic is in `homebase/src/lib/carry-over-resolver.ts`.
 - **Landing page** — `homebase/public/welcome/index.html`, plain static HTML with no build step, served at `/welcome`. It is the only page a visitor can read before granting folder access, so the setup gate links to it. Adding another static page under `public/` means adding it to `navigateFallbackDenylist` in `homebase/vite.config.ts`, or the service worker will serve the app shell over it.
 
 ## Testing

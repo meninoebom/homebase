@@ -28,4 +28,11 @@ describe("SectionPreview", () => {
     expect(screen.getByText("Live gently.")).toBeInTheDocument();
     expect(screen.queryByRole("heading")).toBeNull();
   });
+
+  it("shows which checkboxes are done", () => {
+    renderPreview("- [x] soup\n- [ ] walk");
+    const [soup, walk] = screen.getAllByRole("listitem");
+    expect(within(soup).getByRole("img", { name: "Done" })).toBeInTheDocument();
+    expect(within(walk).getByRole("img", { name: "Not done" })).toBeInTheDocument();
+  });
 });

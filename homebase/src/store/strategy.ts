@@ -279,24 +279,19 @@ export function createStrategyStore(
     },
 
     clearCarryOver: (horizon) => {
-      // Empty the buffer and reset the banner. `loaded: false` so the next
-      // expand re-runs the resolver — that's the documented "re-trigger by
-      // collapsing and re-expanding" behavior from plan §F3.
-      set((s) => ({
-        rows: {
-          ...s.rows,
-          [horizon]: {
-            ...s.rows[horizon],
-            content: "",
-            carryOver: null,
-            dirty: false,
-            loaded: false,
-            loadError: false,
-            file: null,
-            base: "",
+      // The row stays loaded: marking it unloaded made the open editor read
+      // the file again and bring back the text the user had just cleared. If
+      // the carried text already reached disk (blurring the editor saves it),
+      // the empty page is an unsaved change like any other.
+      set((s) => {
+        const row = s.rows[horizon];
+        return {
+          rows: {
+            ...s.rows,
+            [horizon]: { ...row, content: "", carryOver: null, dirty: row.base !== "" },
           },
-        },
-      }));
+        };
+      });
     },
 
     flush: async (horizon) => {

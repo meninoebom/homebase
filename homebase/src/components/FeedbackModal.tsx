@@ -105,8 +105,8 @@ export function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
         aria-labelledby="feedback-modal-title"
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: "var(--paper-1, #ECE6DA)",
-          borderRadius: "4px",
+          background: "#fff",
+          borderRadius: "14px",
           padding: "32px 36px",
           maxWidth: "480px",
           width: "90vw",
@@ -168,7 +168,7 @@ export function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
             display: "inline-block",
             fontSize: "14px",
             fontWeight: 600,
-            color: "var(--accent-2, #C18A2A)",
+            color: "#7a2618",
             textDecoration: "underline",
             letterSpacing: "-0.01em",
           }}
