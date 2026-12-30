@@ -224,6 +224,26 @@ body {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.strata__note {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  display: flex;
+  gap: 16px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: auto;
+  transform: translateX(-50%);
+}
+.strata__note button {
+  cursor: pointer;
+  font-weight: 700;
+}
+.strata__note button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .strata__panel {
   position: absolute;
   left: 50%;
@@ -387,6 +407,9 @@ body {
   }
 }
 @media (max-width: 759px) {
+  .strata__note {
+    display: none;
+  }
   .strata__links {
     flex-wrap: wrap;
     justify-content: flex-end;

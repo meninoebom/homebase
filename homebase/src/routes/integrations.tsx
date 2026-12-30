@@ -1,25 +1,18 @@
-// /integrations — "use your Homebase with AI."
-//
-// The whole pitch of this page: your entries are already plain markdown in a
-// folder you control, which is the most agent-friendly format there is. So the
-// straightforward way to "ask an AI about yourself" is to point a tool you
-// already have at the folder — no account, no backend, no data leaving your
-// machine until you choose to paste it somewhere.
-//
-// Two affordances, cheapest first:
-//   1. Copy the AI primer (teaches any agent your file layout) — for tools that
-//      can read the folder directly (Claude Desktop's filesystem connector,
-//      Claude Code).
-//   2. Copy a recent digest (last 30 days + strategy files, assembled into one
-//      markdown block) — for tools that take pasted text (claude.ai, ChatGPT).
-//
-// Room: white writing-surface register (sibling of /settings),
-// non-italic chrome. See CLAUDE.md "Two rooms, two registers".
+// /integrations: "Use with AI". Everything here ends at the clipboard or a
+// download, and the person decides where it goes from there. Two uses:
+//   1. Context: an assistant reads your values, goals and current plans before
+//      helping with something else.
+//   2. Reflection: an assistant reads your entries and talks about them.
+// Each has one route for tools that can read the folder and one for chat sites.
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { rememberAiNote } from "../components/AiNote";
+import { savedHomebaseFolderName } from "../lib/fs";
+import { gatherContext } from "../lib/reflect/context";
 import { gatherDigest } from "../lib/reflect/digest";
 import { AI_PRIMER } from "../lib/reflect/primer";
+import { buildSetupMessage, CONTEXT_SKILL } from "../lib/reflect/setup-message";
 
 export const Route = createFileRoute("/integrations")({
   component: IntegrationsPage,
@@ -29,77 +22,30 @@ const COPIED_RESET_MS = 2000;
 
 function IntegrationsPage() {
   const navigate = useNavigate();
-  const [primerCopied, setPrimerCopied] = useState(false);
-  const [primerError, setPrimerError] = useState<string | null>(null);
-  const [digestCopied, setDigestCopied] = useState(false);
-  const [digestBusy, setDigestBusy] = useState(false);
-  const [digestError, setDigestError] = useState<string | null>(null);
-
-  const copyPrimer = async () => {
-    // Unlike the digest below there's nothing to fail in gathering this — the
-    // primer is a constant — but the clipboard write itself can still reject
-    // (permission denied, or no clipboard API at all), and an unhandled
-    // rejection here would leave the button looking like it did nothing.
-    setPrimerError(null);
-    try {
-      await navigator.clipboard.writeText(AI_PRIMER);
-      setPrimerCopied(true);
-      setTimeout(() => setPrimerCopied(false), COPIED_RESET_MS);
-    } catch {
-      setPrimerError("Couldn't reach your clipboard. You can select and copy the primer by hand.");
-    }
-  };
-
-  const copyDigest = async () => {
-    setDigestBusy(true);
-    setDigestError(null);
-    try {
-      const digest = await gatherDigest();
-      await navigator.clipboard.writeText(digest);
-      setDigestCopied(true);
-      setTimeout(() => setDigestCopied(false), COPIED_RESET_MS);
-    } catch {
-      setDigestError("Couldn't read your folder just now. Try again in a moment.");
-    } finally {
-      setDigestBusy(false);
-    }
-  };
+  useEffect(rememberAiNote, []);
 
   return (
     <IntegrationsContent
       onBack={() => navigate({ to: "/" })}
-      onCopyPrimer={copyPrimer}
-      onCopyDigest={copyDigest}
-      primerCopied={primerCopied}
-      digestCopied={digestCopied}
-      digestBusy={digestBusy}
-      digestError={digestError}
-      primerError={primerError}
+      getSetupMessage={async () => buildSetupMessage(await savedHomebaseFolderName())}
+      getContext={gatherContext}
+      getDigest={gatherDigest}
     />
   );
 }
 
 interface IntegrationsContentProps {
   onBack: () => void;
-  onCopyPrimer: () => void;
-  onCopyDigest: () => void;
-  primerCopied: boolean;
-  digestCopied: boolean;
-  digestBusy: boolean;
-  digestError: string | null;
-  primerError: string | null;
+  getSetupMessage: () => Promise<string>;
+  getContext: () => Promise<string | null>;
+  getDigest: () => Promise<string>;
 }
 
-// Presentational seam — no router, no clipboard — so it renders cleanly in tests.
 export function IntegrationsContent({
   onBack,
-  onCopyPrimer,
-  onCopyDigest,
-  primerCopied,
-  digestCopied,
-  digestBusy,
-  digestError,
-  primerError,
+  getSetupMessage,
+  getContext,
+  getDigest,
 }: IntegrationsContentProps) {
   return (
     <main className="min-h-screen bg-white">
@@ -123,7 +69,43 @@ export function IntegrationsContent({
           to share it.
         </p>
 
-        <Section heading="1. Reflect with an AI that can read your folder">
+        <Section heading="Let your AI know what matters to you">
+          <p className="mb-3 font-sans text-[15px] leading-relaxed text-[#4B5563]">
+            Some questions have a better answer when the AI knows who's asking. When you want help
+            planning your month or making a hard choice, for example, it can start from your values,
+            your goals, and what you've set out to do this year, month and week. Your daily entries
+            stay closed unless you ask.
+          </p>
+          <p className="mb-4 font-sans text-[15px] leading-relaxed text-[#4B5563]">
+            If your assistant can work with files on your computer, like{" "}
+            <strong className="font-semibold text-[#111]">Claude Code</strong>, paste it this
+            message. It will ask where your folder is and set itself up.
+          </p>
+          <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
+            <CopyButton label="Copy setup message" getText={getSetupMessage} />
+            <button
+              type="button"
+              onClick={downloadSkill}
+              className="cursor-pointer border-0 bg-transparent p-0 py-2 font-sans text-[14px] font-medium text-[#4B5563] underline underline-offset-4 hover:text-[#111]"
+            >
+              Download the skill file instead
+            </button>
+          </div>
+          <p className="mb-4 mt-6 font-sans text-[15px] leading-relaxed text-[#4B5563]">
+            If you use a chat website, copy the same writing as text and paste it into the chat.
+          </p>
+          <CopyButton
+            label="Copy my current context"
+            getText={getContext}
+            emptyMessage="There's nothing to copy yet. Write your values or goals first."
+          />
+          <p className="mt-4 font-sans text-[14px] leading-relaxed text-[#4B5563]">
+            Keeping daily entries closed is an instruction to the assistant, not a lock. If it runs
+            online, whatever it reads goes to the company that runs it.
+          </p>
+        </Section>
+
+        <Section heading="Reflect with an AI that can read your folder">
           <p className="mb-3 font-sans text-[15px] leading-relaxed text-[#4B5563]">
             Some assistants can read a local folder directly. In{" "}
             <strong className="font-semibold text-[#111]">Claude Desktop</strong>, add the
@@ -136,42 +118,21 @@ export function IntegrationsContent({
             <li>"Hold my recent days up against my values. Where am I drifting?"</li>
             <li>"I feel stuck. Read the last two weeks and tell me what I sound like."</li>
           </ul>
-          <CopyButton
-            label="Copy AI primer"
-            copied={primerCopied}
-            onClick={onCopyPrimer}
-            testid="copy-primer"
-          />
-          {primerError && (
-            <p className="mt-2 font-sans text-[13px] leading-relaxed text-[#B91C1C]">
-              {primerError}
-            </p>
-          )}
+          <CopyButton label="Copy AI primer" getText={() => AI_PRIMER} />
           <p className="mt-2 font-sans text-[13px] leading-relaxed text-[#6B7280]">
             Tip: you can also save this primer as a file in your folder so any agent picks it up
             automatically. Edit it to sound like the kind of reflection you actually want.
           </p>
         </Section>
 
-        <Section heading="2. Or paste a recent digest">
+        <Section heading="Or paste a recent digest">
           <p className="mb-4 font-sans text-[15px] leading-relaxed text-[#4B5563]">
             For tools that take pasted text instead of folder access (claude.ai, ChatGPT), copy a
             digest of your last 30 days of entries plus your strategy files as one markdown block,
             then paste it into a new chat. It's assembled here in your browser and only goes to your
             clipboard.
           </p>
-          <CopyButton
-            label={digestBusy ? "Gathering…" : "Copy last 30 days"}
-            copied={digestCopied}
-            onClick={onCopyDigest}
-            disabled={digestBusy}
-            testid="copy-digest"
-          />
-          {digestError && (
-            <p className="mt-2 font-sans text-[13px] leading-relaxed text-[#B91C1C]">
-              {digestError}
-            </p>
-          )}
+          <CopyButton label="Copy last 30 days" getText={getDigest} />
         </Section>
 
         <p
@@ -195,28 +156,75 @@ function Section({ heading, children }: { heading: string; children: React.React
   );
 }
 
+function downloadSkill() {
+  const url = URL.createObjectURL(new Blob([CONTEXT_SKILL], { type: "text/markdown" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "SKILL.md";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+type CopyStatus = "idle" | "gathering" | "copied" | "empty" | "unreadable" | "clipboard-blocked";
+
 function CopyButton({
   label,
-  copied,
-  onClick,
-  disabled,
-  testid,
+  getText,
+  emptyMessage,
 }: {
   label: string;
-  copied: boolean;
-  onClick: () => void;
-  disabled?: boolean;
-  testid: string;
+  getText: () => string | null | Promise<string | null>;
+  emptyMessage?: string;
 }) {
+  const [status, setStatus] = useState<CopyStatus>("idle");
+
+  const copy = async () => {
+    setStatus("gathering");
+    let text: string | null;
+    try {
+      text = await getText();
+    } catch {
+      setStatus("unreadable");
+      return;
+    }
+    if (text === null) {
+      setStatus("empty");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      setStatus("clipboard-blocked");
+      return;
+    }
+    setStatus("copied");
+    setTimeout(() => setStatus((now) => (now === "copied" ? "idle" : now)), COPIED_RESET_MS);
+  };
+
+  const problem = {
+    empty: emptyMessage,
+    unreadable: "Couldn't read your folder just now. Try again in a moment.",
+    "clipboard-blocked": "Couldn't reach your clipboard. Check that your browser allows copying.",
+    idle: undefined,
+    gathering: undefined,
+    copied: undefined,
+  }[status];
+
   return (
-    <button
-      type="button"
-      data-testid={testid}
-      onClick={onClick}
-      disabled={disabled}
-      className="cursor-pointer rounded border border-[#D1D5DB] bg-white px-3 py-2 font-sans text-[14px] font-medium text-[#111] transition-colors hover:border-[#9CA3AF] disabled:cursor-default disabled:opacity-60"
-    >
-      {copied ? "Copied ✓" : label}
-    </button>
+    <div>
+      <button
+        type="button"
+        onClick={copy}
+        disabled={status === "gathering"}
+        className="cursor-pointer rounded border border-[#D1D5DB] bg-white px-3 py-2 font-sans text-[14px] font-medium text-[#111] transition-colors hover:border-[#9CA3AF] disabled:cursor-default disabled:opacity-60"
+      >
+        {status === "copied" ? "Copied ✓" : status === "gathering" ? "Gathering…" : label}
+      </button>
+      {problem && (
+        <p role="alert" className="mt-2 font-sans text-[14px] leading-relaxed text-[#B91C1C]">
+          {problem}
+        </p>
+      )}
+    </div>
   );
 }

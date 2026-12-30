@@ -63,6 +63,9 @@ export default defineConfig({
     // ephemeral port range (49152+) macOS uses for outbound sockets.
     port: 47823,
     strictPort: true,
+    // setup-message.ts imports the skill from the repo's skill/ folder, one
+    // level above this app, which the dev server refuses to read by default.
+    fs: { allow: [".."] },
   },
   plugins: [
     // Order matters: TanStack Router plugin must run before the React plugin so
