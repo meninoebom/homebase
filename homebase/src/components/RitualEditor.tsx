@@ -29,6 +29,7 @@ interface RitualEditorProps {
   initialContent: string;
   onChange: (content: string) => void;
   placeholderText?: string;
+  /** Start with the cursor here, after what is already written. */
   autoFocus?: boolean;
 }
 
@@ -79,7 +80,14 @@ export function RitualEditor({
     });
 
     if (autoFocus) {
-      requestAnimationFrame(() => view.focus());
+      const end = view.state.doc.length;
+      requestAnimationFrame(() => {
+        view.focus();
+        view.dispatch({
+          selection: { anchor: end },
+          effects: EditorView.scrollIntoView(end, { y: "center" }),
+        });
+      });
     }
 
     viewRef.current = view;

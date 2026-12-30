@@ -1,23 +1,30 @@
-// The surface of the home page: a sheet that shows the start of what you have
-// written today and opens the day page.
+// The surface of the home page: a sheet listing today's sections. Each row
+// shows what you wrote there, or its question, and opens that section to write.
 
 import { LAYER_TITLE } from "./Strata";
+import { sectionName } from "../lib/config";
 import { extractCollapsedPreview } from "../lib/markdown-preview";
 import { useRitualStore } from "../store/ritual";
 
-const MAX_LINES = 3;
+interface Props {
+  now: Date;
+  /** Opens the day page, with the cursor in a section if one was chosen. */
+  onOpen: (section?: string) => void;
+}
 
-export function TodayPanel({ now, onOpen }: { now: Date; onOpen: () => void }) {
+export function TodayPanel({ now, onOpen }: Props) {
+  const loaded = useRitualStore((s) => s.loaded);
+  const failed = useRitualStore((s) => !!s.configError || s.draftsError || s.accessError);
   const config = useRitualStore((s) => s.config);
   const drafts = useRitualStore((s) => s.drafts);
 
-  const written = (config?.slots ?? [])
-    .map((slot) => ({
-      id: slot.id,
-      title: slot.title,
-      line: extractCollapsedPreview(drafts[slot.id] ?? ""),
-    }))
-    .filter((entry) => entry.line);
+  const rows = (config?.slots ?? []).map((slot) => ({
+    id: slot.id,
+    name: sectionName(slot),
+    question: slot.prompt ?? "",
+    line: extractCollapsedPreview(drafts[slot.id] ?? ""),
+  }));
+  const next = rows.find((row) => !row.line)?.id;
   const dateline = now.toLocaleDateString(undefined, {
     weekday: "long",
     month: "long",
@@ -28,21 +35,35 @@ export function TodayPanel({ now, onOpen }: { now: Date; onOpen: () => void }) {
     <>
       <h2 tabIndex={-1}>{LAYER_TITLE.day}</h2>
       <p className="strata__period">{dateline}</p>
-      <button type="button" className="strata__sheet" onClick={onOpen}>
-        {written.length === 0 ? (
-          <span className="strata__prompt">What’s on your mind?</span>
-        ) : (
-          <span className="strata__entries">
-            {written.slice(0, MAX_LINES).map((entry) => (
-              <span key={entry.id} className="strata__entry">
-                {entry.title && <strong>{entry.title}</strong>}
-                <span>{entry.line}</span>
+      <div className="today">
+        <div className="today__rows" data-scroll>
+          {loaded && (failed || rows.length === 0) && (
+            <button type="button" className="today__row" onClick={() => onOpen()}>
+              <span className="today__line">
+                {failed ? "Today’s page couldn’t be opened." : "Your day has no sections yet."}
               </span>
+              <span className="today__write">Open</span>
+            </button>
+          )}
+          {loaded &&
+            !failed &&
+            rows.map((row) => (
+              <button
+                key={row.id}
+                type="button"
+                className="today__row"
+                data-next={row.id === next}
+                onClick={() => onOpen(row.id)}
+              >
+                {rows.length > 1 && <strong>{row.name}</strong>}
+                <span className="today__line" data-written={!!row.line}>
+                  {row.line || row.question}
+                </span>
+                <span className="today__write">{row.line ? "Keep writing" : "Write"}</span>
+              </button>
             ))}
-          </span>
-        )}
-        <span className="strata__write">{written.length === 0 ? "Write" : "Keep writing"}</span>
-      </button>
+        </div>
+      </div>
     </>
   );
 }

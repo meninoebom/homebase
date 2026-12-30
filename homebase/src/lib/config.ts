@@ -318,6 +318,13 @@ export function layoutPresets(): LayoutPreset[] {
   ];
 }
 
+/** What to call a section on screen. A title is optional, so fall back to its id. */
+export function sectionName(slot: SlotConfig): string {
+  if (slot.title) return slot.title;
+  const words = slot.id.replace(/[-_]+/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 /** Look up a preset by its stable id, or undefined if none matches. */
 export function findLayoutPreset(id: string): LayoutPreset | undefined {
   return layoutPresets().find((p) => p.id === id);

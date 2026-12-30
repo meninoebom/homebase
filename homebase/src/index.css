@@ -270,9 +270,12 @@ body {
 }
 .strata__body {
   width: 100%;
-  min-height: 0;
   margin-top: 14px;
   padding: 0 4px 12px;
+}
+.strata__body,
+.today__rows {
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: none;
   scrollbar-width: none;
@@ -323,55 +326,96 @@ body {
   font-size: 17px;
   font-weight: 700;
 }
-.strata__sheet {
+.today {
   display: flex;
-  flex: 0 1 230px;
-  flex-direction: column;
-  gap: 12px;
+  flex: 0 1 auto;
   width: 100%;
-  min-height: 96px;
+  min-height: 60px;
   margin-top: 16px;
-  padding: 20px 24px;
   overflow: hidden;
-  cursor: pointer;
-  text-align: left;
-  color: #111;
+  color: #16140f;
   background: #fff;
   border-radius: 14px;
-  transition: transform 0.25s var(--ease-ritual);
 }
-.strata__sheet:hover {
-  transform: translateY(-3px);
+.today__rows {
+  flex: 1;
+  padding: 8px;
 }
-.strata__prompt {
-  font-size: 22px;
-  letter-spacing: -0.015em;
-  color: #57534a;
-}
-.strata__entries {
-  display: flex;
-  flex-flow: column wrap;
-  gap: 12px 24px;
-  min-height: 0;
-  overflow: hidden;
-}
-.strata__entry {
+.today__row {
+  position: relative;
   display: grid;
-  flex: none;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
   width: 100%;
-  font-size: 17px;
-  line-height: 1.4;
+  min-height: 48px;
+  padding: 4px 16px;
+  cursor: pointer;
+  font-size: 18px;
+  text-align: left;
+  border-radius: 8px;
 }
-.strata__entry > * {
+.today__row:hover {
+  background: #eef1f3;
+}
+.today__row > :where(strong, .today__line) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.strata__write {
-  flex: none;
-  margin-top: auto;
+.today__row strong {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 650;
+}
+.today__line {
+  color: #5c626b;
+}
+.today__line[data-written="true"] {
+  color: #16140f;
+}
+.today__row[data-next="true"] {
+  padding-right: 96px;
+}
+.today__write {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  background: #eef1f3;
+  translate: 0 -50%;
+  padding: 5px 14px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 7px;
+  opacity: 0;
+}
+.today__row:is(:hover, :focus-visible, [data-next="true"]) .today__write,
+.today__row:only-child .today__write {
+  opacity: 1;
+}
+.today__row[data-next="true"] .today__write {
+  color: #fff;
+  background: #16140f;
+}
+.today__row:only-child {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  min-height: 124px;
+  padding: 14px 16px 56px;
+  font-size: 24px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+.today__row:only-child .today__write {
+  top: auto;
+  bottom: 10px;
+  translate: none;
+}
+.today__row:only-child .today__line {
+  display: -webkit-box;
+  align-self: start;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 .strata__go {
   position: absolute;
@@ -396,14 +440,19 @@ body {
   border-radius: 9px;
 }
 @media (max-height: 740px) {
-  .strata__sheet {
-    gap: 8px;
-    min-height: 74px;
+  .today {
     margin-top: 10px;
-    padding: 12px 20px;
   }
-  .strata__entry strong {
-    display: none;
+  .today__rows {
+    padding: 6px;
+  }
+  .today__row {
+    min-height: 42px;
+  }
+  .today__row:only-child {
+    min-height: 100px;
+    padding: 8px 14px 48px;
+    font-size: 21px;
   }
 }
 @media (max-width: 759px) {
@@ -421,6 +470,10 @@ body {
   .strata[data-deep="true"] .strata__links {
     display: none;
   }
+  .today__row:not(:only-child) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
   .strata__up {
     top: 12px;
     bottom: auto;
@@ -430,9 +483,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .strata__glow {
     animation: none;
-  }
-  .strata__sheet {
-    transition: none;
   }
 }
 
@@ -1198,7 +1248,7 @@ button .calendar__number,
 .strata :where(button, a):focus-visible {
   outline-color: currentColor;
 }
-.strata__sheet:focus-visible,
+.today__row:focus-visible,
 .strata__up:focus-visible {
   outline: 3px solid #efa93d !important;
 }

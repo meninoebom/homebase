@@ -20,9 +20,10 @@ interface WorkspaceSlotProps {
   config: WorkspaceSlotConfig;
   initialDraft: string;
   onDraft: (body: string) => void;
+  autoFocus?: boolean;
 }
 
-export function WorkspaceSlot({ config, initialDraft, onDraft }: WorkspaceSlotProps) {
+export function WorkspaceSlot({ config, initialDraft, onDraft, autoFocus }: WorkspaceSlotProps) {
   const [persistent, setPersistent] = useState<string>("");
   const [persistentDirty, setPersistentDirty] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -122,6 +123,7 @@ export function WorkspaceSlot({ config, initialDraft, onDraft }: WorkspaceSlotPr
           <ConflictNotice file={conflictFile} onDismiss={() => setConflictFile(null)} />
         )}
         <textarea
+          autoFocus={autoFocus && config.prompt === undefined}
           aria-label={`${config.title}, ${stateLabel}`}
           value={persistent}
           onChange={(e) => {
@@ -143,6 +145,7 @@ export function WorkspaceSlot({ config, initialDraft, onDraft }: WorkspaceSlotPr
             initialContent={initialDraft}
             onChange={onDraft}
             placeholderText={config.prompt}
+            autoFocus={autoFocus}
           />
         </div>
       )}

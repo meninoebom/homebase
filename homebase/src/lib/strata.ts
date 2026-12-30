@@ -18,6 +18,9 @@ export const LAYERS: readonly LayerId[] = [
 export const CORE = LAYERS.length - 1;
 const NARROW = 760;
 const RING = 34;
+/** Room for today's title, date and a list of four sections. */
+const TODAY = 372;
+const HEADER = 88;
 
 export interface Strata {
   /** Top edge of each layer, in px from the top of the scene. */
@@ -32,8 +35,9 @@ function frameAt(stop: number, width: number, height: number): Strata {
   const sky = narrow ? 66 : 70;
   const stacked = (i: number) => height - band * (LAYERS.length - i) - 6;
   const tops = LAYERS.map((_, i) => {
-    if (stop === 0) return i === 0 ? height * 0.235 : stacked(i);
-    return i <= stop ? sky + i * RING : stacked(i);
+    if (stop > 0) return i <= stop ? sky + i * RING : stacked(i);
+    if (i > 0) return stacked(i);
+    return Math.max(HEADER, Math.min(height * 0.235, stacked(1) - TODAY));
   });
   if (stop === CORE) return { tops, center: tops[CORE] + (height - tops[CORE]) * 0.49 };
   const radius = Math.max(width, 720) * [2.1, 1.7, 1.35, 1.05, 0.85][stop];

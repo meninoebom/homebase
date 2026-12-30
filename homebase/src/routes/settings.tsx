@@ -32,7 +32,7 @@ import { ConfigWriteErrorBanner } from "../components/ConfigWriteErrorBanner";
 import { FolderSection } from "../components/FolderSection";
 import { Room } from "../components/Room";
 import { useRitualStore } from "../store/ritual";
-import { layoutPresets, type LayoutPreset } from "../lib/config";
+import { layoutPresets, sectionName, type LayoutPreset } from "../lib/config";
 import type {
   BriefingConfig,
   HomebaseConfig,
@@ -393,7 +393,7 @@ function SlotRow({
     opacity: isDragging ? 0.6 : 1,
   };
 
-  const displayTitle = slot.title ?? slot.id;
+  const displayTitle = sectionName(slot);
 
   return (
     <li ref={setNodeRef} style={style} className="slot">
