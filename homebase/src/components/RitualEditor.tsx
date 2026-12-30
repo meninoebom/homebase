@@ -96,13 +96,12 @@ export function RitualEditor({
 
 // -- Theme: compact hub editors ------------------------------------------
 //
-// Inter Tight at 18px — modernized 2026-05-15 alongside the /day rename.
+// 18px — modernized 2026-05-15 alongside the /day rename.
 // The prior Charter/serif italic register was too small-feeling for a
 // daily writing surface; the new system matches the strategic accordion
-// (Inter Tight, roman) while keeping the writing surface white.
+// (roman) while keeping the writing surface white.
 
-const DAY_EDITOR_FONT =
-  "'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif";
+const DAY_EDITOR_FONT = "var(--font-sans)";
 
 const hubTheme = EditorView.theme({
   "&": {

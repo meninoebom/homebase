@@ -5,7 +5,7 @@
 // name. The /morning path is retired (no redirect — the only caller was
 // the Day-row portal on /, which now points here).
 //
-// Typography modernized in the same pass: Inter Tight throughout, no
+// Typography modernized in the same pass: no
 // italics, larger sizes. The page is still on a white surface — that's
 // deliberate; writing surfaces stay white while the strategic accordion
 // keeps its warm bone register. See the .strategy-scope note in
@@ -26,11 +26,7 @@ import { PeriodKey } from "../lib/period-key";
 import { StrategyFs } from "../lib/strategy-fs";
 import { gatherResurfacing, type Resurfaced } from "../lib/reflect/resurface";
 
-// Inter Tight chain — kept inline rather than in @theme so the existing
-// --font-sans / --font-sans tokens remain untouched for code that
-// still relies on them (CodeMirror reads them too).
-const DAY_SANS =
-  "'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif";
+const DAY_SANS = "var(--font-sans)";
 
 export const Route = createFileRoute("/day")({
   component: DayPage,

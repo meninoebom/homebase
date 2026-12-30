@@ -65,7 +65,7 @@ export function InstallLink() {
       onClick={install}
       className="cursor-pointer border-0 bg-transparent p-0 transition-colors hover:text-[var(--ink-1)]"
       style={{
-        fontFamily: "var(--font-sans-ui)",
+        fontFamily: "var(--font-sans)",
         fontSize: "14px",
         fontWeight: 600,
         letterSpacing: "-0.01em",

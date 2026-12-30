@@ -32,12 +32,14 @@ export function TodayPanel({ now, onOpen }: { now: Date; onOpen: () => void }) {
         {written.length === 0 ? (
           <span className="strata__prompt">What’s on your mind?</span>
         ) : (
-          written.slice(0, MAX_LINES).map((entry) => (
-            <span key={entry.id} className="strata__entry">
-              {entry.title && <strong>{entry.title}</strong>}
-              <span>{entry.line}</span>
-            </span>
-          ))
+          <span className="strata__entries">
+            {written.slice(0, MAX_LINES).map((entry) => (
+              <span key={entry.id} className="strata__entry">
+                {entry.title && <strong>{entry.title}</strong>}
+                <span>{entry.line}</span>
+              </span>
+            ))}
+          </span>
         )}
         <span className="strata__write">{written.length === 0 ? "Write" : "Keep writing"}</span>
       </button>

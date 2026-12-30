@@ -32,7 +32,7 @@ export function HorizonLoadError({ onRetry }: { onRetry?: () => void }) {
           onClick={onRetry}
           className="mt-3 cursor-pointer border-0 bg-transparent p-0 py-1"
           style={{
-            fontFamily: "var(--font-sans-ui)",
+            fontFamily: "var(--font-sans)",
             fontSize: "15px",
             fontWeight: 700,
             color: "var(--accent-1)",

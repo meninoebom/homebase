@@ -22,8 +22,7 @@ export function PromptSlot({ config, initialDraft, onDraft }: PromptSlotProps) {
         <p
           className="mb-2"
           style={{
-            fontFamily:
-              "'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif",
+            fontFamily: "var(--font-sans)",
             fontSize: "15px",
             fontWeight: 500,
             color: "#6B7280",

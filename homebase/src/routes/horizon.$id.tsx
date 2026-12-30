@@ -125,13 +125,13 @@ export function EditorBody({ horizon }: { horizon: Horizon }) {
       <header className="mb-10">
         <div
           className="mb-3 text-[16px] font-semibold"
-          style={{ color: "var(--accent-2-text)", fontFamily: "var(--font-sans-ui)" }}
+          style={{ color: "var(--accent-2-text)", fontFamily: "var(--font-sans)" }}
         >
           {metaFor(horizon)}
         </div>
         <h1
           style={{
-            fontFamily: "var(--font-serif-display)",
+            fontFamily: "var(--font-sans)",
             fontWeight: 600,
             fontSize: "calc(clamp(44px, 7vw, 64px) * var(--display-scale, 1))",
             lineHeight: 1.05,

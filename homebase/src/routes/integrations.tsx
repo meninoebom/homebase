@@ -13,7 +13,7 @@
 //   2. Copy a recent digest (last 30 days + strategy files, assembled into one
 //      markdown block) — for tools that take pasted text (claude.ai, ChatGPT).
 //
-// Room: white writing-surface register (sibling of /settings), Inter Tight,
+// Room: white writing-surface register (sibling of /settings),
 // non-italic chrome. See CLAUDE.md "Two rooms, two registers".
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";

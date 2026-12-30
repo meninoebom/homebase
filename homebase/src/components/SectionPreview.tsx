@@ -124,7 +124,7 @@ function OpenButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       className="group inline-flex cursor-pointer items-center gap-[10px] border-0 bg-transparent p-0 py-1 text-[15px] font-bold text-[var(--accent-1)] transition-colors hover:text-[var(--accent-1-hover)]"
-      style={{ fontFamily: "var(--font-sans-ui)" }}
+      style={{ fontFamily: "var(--font-sans)" }}
     >
       Open
       <span

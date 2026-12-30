@@ -4,8 +4,7 @@
 // failure renders ConfigRecoveryScreen — so the user can't type into a
 // blank-looking day and overwrite content that's merely unreadable (#83).
 
-const DAY_SANS =
-  "'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif";
+const DAY_SANS = "var(--font-sans)";
 
 export function DayLoadError({ onRetry }: { onRetry: () => void }) {
   return (
