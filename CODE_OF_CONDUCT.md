@@ -12,7 +12,7 @@ This applies in all project spaces: the GitHub repository (issues, PRs, Discussi
 
 ## Reporting
 
-If you see behavior that violates the code, or you experience it yourself, email Brandon at `afrobot@gmail.com`. Reports are handled privately. You won't be retaliated against for raising one in good faith, even if the eventual call goes against you.
+If you see behavior that violates the code, or you experience it yourself, [report it to GitHub](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam). GitHub handles those reports privately. Please don't open a public issue about a person. You won't be retaliated against for raising a report in good faith, even if the eventual call goes against you.
 
 ## Enforcement
 
