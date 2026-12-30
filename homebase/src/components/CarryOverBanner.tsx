@@ -19,7 +19,7 @@ export function CarryOverBanner({ horizon, sourcePeriod, onClear }: Props) {
       style={{ borderBottom: "1px dotted var(--hairline-2, #D9D2C0)" }}
     >
       <p
-        className="font-sans text-[16px] leading-[1.55]"
+        className="font-sans text-label leading-[1.55]"
         style={{ color: "var(--ink-muted, #7A7268)" }}
       >
         Carried from <strong>{sourceLabel}</strong>. Edit it for this {horizon}, or{" "}

@@ -19,7 +19,7 @@ export const CORE = LAYERS.length - 1;
 const NARROW = 760;
 const RING = 34;
 /** Room for today's title, date and a list of four sections. */
-const TODAY = 372;
+const TODAY = 384;
 const HEADER = 88;
 
 export interface Strata {

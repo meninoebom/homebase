@@ -4,12 +4,6 @@
 // a "morning ritual" — it's the day's working page. Same component, new
 // name. The /morning path is retired (no redirect — the only caller was
 // the Day-row portal on /, which now points here).
-//
-// Typography modernized in the same pass: no
-// italics, larger sizes. The page is still on a white surface — that's
-// deliberate; writing surfaces stay white while the strategic accordion
-// keeps its warm bone register. See the .strategy-scope note in
-// index.css for the broader two-rooms rationale.
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -19,14 +13,13 @@ import { DayLoadError } from "../components/DayLoadError";
 import { FeedbackLink, FeedbackModal } from "../components/FeedbackModal";
 import { FolderAccessError } from "../components/FolderAccessError";
 import { PromptSlot } from "../components/PromptSlot";
+import { SheetPage } from "../components/Room";
 import { WorkspaceSlot } from "../components/WorkspaceSlot";
 import { useRitualStore } from "../store/ritual";
-import type { HomebaseConfig, SlotConfig } from "../lib/config";
+import { sectionName, type HomebaseConfig, type SlotConfig } from "../lib/config";
 import { PeriodKey } from "../lib/period-key";
 import { StrategyFs } from "../lib/strategy-fs";
 import { gatherResurfacing, type Resurfaced } from "../lib/reflect/resurface";
-
-const DAY_SANS = "var(--font-sans)";
 
 export const Route = createFileRoute("/day")({
   validateSearch: ({ section }: Record<string, unknown>): { section?: string } =>
@@ -114,142 +107,76 @@ function DayPage() {
     weekday: "long",
     month: "long",
     day: "numeric",
-    year: "numeric",
   });
 
   const savedLabel = lastSavedAt
     ? `saved ${new Date(lastSavedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).toLowerCase()}`
     : "";
 
+  const status = saveFooterText(saving, saveError, savedLabel);
+
   return (
-    <main
-      className="min-h-screen bg-white"
-      style={{ fontFamily: DAY_SANS }}
+    <SheetPage
+      layer="day"
+      onHome={() => navigate({ to: "/" })}
       onPointerDownCapture={settle}
       onKeyDownCapture={settle}
-    >
-      <div className="mx-auto max-w-[780px] px-8 pt-8 pb-12">
-        <div className="mb-6 flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/" })}
-            className="cursor-pointer border-0 bg-transparent p-0 py-1.5 transition-colors hover:text-[#111]"
-            style={{
-              fontFamily: DAY_SANS,
-              fontSize: "14px",
-              fontWeight: 600,
-              color: "#6B7280",
-            }}
-          >
-            ← Homebase
-          </button>
-          <h1
-            style={{
-              fontFamily: DAY_SANS,
-              fontSize: "14px",
-              fontWeight: 600,
-              color: "#374151",
-              margin: 0,
-            }}
-          >
-            {dateline}
-          </h1>
-        </div>
-
-        <WeekCompass onOpenWeek={() => navigate({ to: "/horizon/$id", params: { id: "week" } })} />
-
-        {loaded && config && <BriefingPanel config={config} />}
-
-        <ResurfacePanel />
-
-        {conflictFile && <ConflictNotice file={conflictFile} onDismiss={dismissConflict} />}
-
-        {loaded && config && config.slots.length === 0 && (
-          <EmptyState onCustomize={() => navigate({ to: "/settings" })} />
-        )}
-
-        {loaded &&
-          config?.slots.map((slot, i) => (
-            <section key={slot.id} className={i > 0 ? "mt-6 border-t border-[#EBEBEB] pt-5" : ""}>
-              {slot.kind !== "prompt" || slot.title ? (
-                <h2
-                  className="mb-2"
-                  style={{
-                    fontFamily: DAY_SANS,
-                    fontSize: "24px",
-                    fontWeight: 600,
-                    letterSpacing: "-0.02em",
-                    lineHeight: 1.2,
-                    color: "#111",
-                  }}
-                >
-                  {slot.title}
-                </h2>
-              ) : null}
-              <SlotRenderer
-                key={`${date}:${revisions[slot.id] ?? 0}`}
-                slot={slot}
-                initialDraft={drafts[slot.id] ?? ""}
-                onDraft={(body) => setDraft(slot.id, body)}
-                autoFocus={arriving.current === slot.id}
-              />
-            </section>
-          ))}
-      </div>
-
-      <footer
-        className="sticky bottom-0 flex items-center justify-between border-t border-[#EBEBEB] bg-white px-6 py-2"
-        style={{ fontFamily: DAY_SANS }}
-      >
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/settings" })}
-            className="cursor-pointer border-0 bg-transparent p-0 py-1.5 transition-colors hover:text-[#111]"
-            style={{ fontSize: "13px", fontWeight: 600, color: "#6B7280" }}
-          >
+      actions={
+        <>
+          <button type="button" onClick={() => navigate({ to: "/settings" })}>
             Customize
           </button>
-          <FeedbackLink variant="day" onOpen={() => setFeedbackOpen(true)} />
-        </div>
-        <span
-          style={{
-            fontSize: "13px",
-            fontWeight: 500,
-            color: !saving && saveError ? "#B91C1C" : "#6B7280",
-          }}
-        >
-          {saveFooterText(saving, saveError, savedLabel)}
-        </span>
-      </footer>
+          <FeedbackLink onOpen={() => setFeedbackOpen(true)} />
+        </>
+      }
+    >
+      <h1>{dateline}</h1>
+      <div className="day__context">
+        <WeekCompass onOpenWeek={() => navigate({ to: "/horizon/$id", params: { id: "week" } })} />
+        {loaded && config && <BriefingPanel config={config} />}
+        <ResurfacePanel />
+      </div>
+
+      {conflictFile && <ConflictNotice file={conflictFile} onDismiss={dismissConflict} />}
+
+      {loaded && config && config.slots.length === 0 && (
+        <EmptyState onCustomize={() => navigate({ to: "/settings" })} />
+      )}
+
+      {loaded &&
+        config?.slots.map((slot) => (
+          <section key={slot.id} className="day__section">
+            {(slot.title || config.slots.length > 1) && <h2>{sectionName(slot)}</h2>}
+            <SlotRenderer
+              key={`${date}:${revisions[slot.id] ?? 0}`}
+              slot={slot}
+              initialDraft={drafts[slot.id] ?? ""}
+              onDraft={(body) => setDraft(slot.id, body)}
+              autoFocus={arriving.current === slot.id}
+            />
+          </section>
+        ))}
+
+      {status && (
+        <p className="day__saved" style={!saving && saveError ? { color: "#a3230f" } : undefined}>
+          {status}
+        </p>
+      )}
       <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
-    </main>
+    </SheetPage>
   );
 }
 
 export function EmptyState({ onCustomize }: { onCustomize: () => void }) {
   return (
-    <div
-      className="mt-12 flex flex-col items-center gap-4 rounded border border-dashed border-[#E5E7EB] px-6 py-12 text-center"
-      style={{ fontFamily: DAY_SANS }}
-    >
-      <p style={{ fontSize: "18px", fontWeight: 500, color: "#6B7280" }}>
-        Your day has no sections yet.
-      </p>
-      <p
-        data-testid="slot-gloss"
-        style={{ fontSize: "14px", color: "#6B7280", maxWidth: "38ch", lineHeight: 1.5 }}
-      >
+    <div className="day__section grid justify-items-start gap-3">
+      <h2>Your day has no sections yet.</h2>
+      <p data-testid="slot-gloss" className="max-w-[56ch] text-body">
         A section is a named part of your day: a prompt, a running workspace, or anything you want
         to keep in view.
       </p>
-      <button
-        type="button"
-        onClick={onCustomize}
-        className="cursor-pointer rounded bg-[#111] px-5 py-2.5 text-white hover:bg-[#374151]"
-        style={{ fontFamily: DAY_SANS, fontSize: "15px", fontWeight: 600 }}
-      >
-        Customize your homebase →
+      <button type="button" onClick={onCustomize} className="action mt-2">
+        Customize your homebase
       </button>
     </div>
   );
@@ -278,21 +205,12 @@ function BriefingPanel({ config }: { config: HomebaseConfig }) {
   const quote = config.briefing.quotes[idx];
 
   return (
-    <div className="mb-6 rounded bg-[#F8F8F8] px-4 py-3" style={{ fontFamily: DAY_SANS }}>
-      <div className="flex items-baseline justify-between">
-        <h2 style={{ fontSize: "15px", fontWeight: 600, color: "#6B7280", margin: 0 }}>Briefing</h2>
-        {/* This panel used to carry a "generated" tag. Nothing generates it —
-            the quotes are a curated list the user can edit in Customize, picked
-            by a date hash. In an app whose central claim is that no model runs
-            here and nothing leaves your machine, labelling the one dynamic-
-            looking element as machine-made undercut the claim for no gain. */}
-      </div>
-      <p
-        className="mt-2"
-        style={{ fontSize: "16px", fontWeight: 400, lineHeight: 1.5, color: "#4B5563", margin: 0 }}
-      >
-        “{quote}”
-      </p>
+    <div>
+      {/* No "generated" tag here: nothing generates this. The quotes are a list
+          the user edits in Customize, and the app's claim is that no model
+          runs in it. */}
+      <h2>Briefing</h2>
+      <p>“{quote}”</p>
     </div>
   );
 }
@@ -334,14 +252,9 @@ export function WeekCompass({ onOpenWeek }: { onOpenWeek: () => void }) {
   if (!line) return null;
 
   return (
-    <button
-      type="button"
-      onClick={onOpenWeek}
-      className="mb-6 block w-full cursor-pointer truncate border-0 bg-transparent p-0 text-left transition-colors hover:text-[#374151]"
-      style={{ fontFamily: DAY_SANS, fontSize: "14px", fontWeight: 500, color: "#6B7280" }}
-      title="Open this week"
-    >
-      This week: {line}
+    <button type="button" onClick={onOpenWeek} title="Open this week">
+      <strong>This week</strong>
+      <span>{line}</span>
     </button>
   );
 }
@@ -384,27 +297,9 @@ export function ResurfacePanel() {
   if (!past) return null;
 
   return (
-    <div className="mb-6 rounded bg-[#F8F8F8] px-4 py-3" style={{ fontFamily: DAY_SANS }}>
-      <div className="flex items-baseline justify-between">
-        <h2 style={{ fontSize: "15px", fontWeight: 600, color: "#6B7280", margin: 0 }}>
-          From your own pages
-        </h2>
-        <span
-          style={{
-            fontSize: "13px",
-            fontWeight: 600,
-            color: "#6B7280",
-          }}
-        >
-          {past.label}
-        </span>
-      </div>
-      <p
-        className="mt-2"
-        style={{ fontSize: "16px", fontWeight: 400, lineHeight: 1.5, color: "#4B5563", margin: 0 }}
-      >
-        {past.excerpt}
-      </p>
+    <div>
+      <h2>{past.label}</h2>
+      <p>{past.excerpt}</p>
     </div>
   );
 }
@@ -428,66 +323,33 @@ function ConfigRecoveryScreen({
   onReset: () => void;
 }) {
   return (
-    <main className="min-h-screen bg-white" style={{ fontFamily: DAY_SANS }}>
-      <div className="mx-auto max-w-[640px] px-8 pt-12 pb-12">
-        <h1
-          className="mb-4"
-          style={{
-            fontFamily: DAY_SANS,
-            fontSize: "28px",
-            fontWeight: 600,
-            letterSpacing: "-0.02em",
-            color: "#111",
-          }}
-        >
-          Your homebase config has a problem
-        </h1>
-        <p style={{ fontSize: "17px", lineHeight: 1.55, color: "#374151", margin: "0 0 16px" }}>
-          The file <code className="font-mono text-[14px]">homebase.config.json</code> in your log
-          directory couldn't be loaded. Until it's fixed or reset, your daily page can't render.
-        </p>
+    <main className="trouble">
+      <h1>Your homebase config has a problem</h1>
+      <p>
+        The file <code className="text-label">homebase.config.json</code> in your log directory
+        couldn't be loaded. Until it's fixed or reset, your daily page can't render.
+      </p>
+      <p>You can also fix this by editing the file directly in any text editor.</p>
 
-        <p
-          style={{
-            fontSize: "13px",
-            fontWeight: 600,
-            letterSpacing: "0.14em",
-            textTransform: "uppercase",
-            color: "#6B7280",
-            margin: "0 0 12px",
-          }}
-        >
-          {error.kind === "parse-error" ? "Parse error" : "Schema error"} ·{" "}
-          <span style={{ textTransform: "lowercase", letterSpacing: "normal", color: "#6B7280" }}>
-            you can also fix this by editing the file directly in any text editor
-          </span>
-        </p>
+      {error.kind === "parse-error" ? (
+        <pre className="w-full rounded-lg bg-[#fdeeea] p-4 font-mono text-small whitespace-pre-wrap text-[#841b0b]">
+          {error.message}
+        </pre>
+      ) : (
+        <ul className="w-full list-disc rounded-lg bg-[#fdeeea] p-4 pl-8 font-mono text-small text-[#841b0b]">
+          {error.issues.map((issue, i) => (
+            <li key={i}>{issue}</li>
+          ))}
+        </ul>
+      )}
 
-        {error.kind === "parse-error" ? (
-          <pre className="mb-6 rounded bg-[#FEF2F2] p-3 font-mono text-[13px] whitespace-pre-wrap text-[#991B1B]">
-            {error.message}
-          </pre>
-        ) : (
-          <ul className="mb-6 list-disc rounded bg-[#FEF2F2] p-3 pl-7 font-mono text-[13px] text-[#991B1B]">
-            {error.issues.map((issue, i) => (
-              <li key={i}>{issue}</li>
-            ))}
-          </ul>
-        )}
-
-        <button
-          type="button"
-          onClick={onReset}
-          className="cursor-pointer rounded bg-[#111] px-5 py-2.5 text-white hover:bg-[#374151]"
-          style={{ fontFamily: DAY_SANS, fontSize: "15px", fontWeight: 600 }}
-        >
-          Reset to defaults
-        </button>
-        <p style={{ fontSize: "13px", color: "#6B7280", margin: "12px 0 0" }}>
-          Resetting overwrites homebase.config.json with the standard sections. Your day-file
-          content is untouched.
-        </p>
-      </div>
+      <button type="button" onClick={onReset} className="action">
+        Reset to defaults
+      </button>
+      <p className="text-label text-[#4a5058]">
+        Resetting overwrites homebase.config.json with the standard sections. Your day-file content
+        is untouched.
+      </p>
     </main>
   );
 }

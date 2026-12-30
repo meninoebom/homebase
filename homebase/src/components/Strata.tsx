@@ -84,12 +84,12 @@ export function Strata({ at, now, previews, onTravel, header, renderPanel }: Pro
       const label = get(`label-${i}`);
       label.setAttribute("fill", text);
       label.setAttribute("opacity", String(Math.max(0, 1 - near * 3)));
-      label.setAttribute("font-size", passed ? "16" : width < NARROW ? "19" : "21");
+      label.setAttribute("font-size", passed ? "16" : "20");
       const preview = get<SVGElement>(`preview-${i}`);
       // A long label on a tight curve would run downhill off the screen.
       const room = Math.min(width * 0.66, 720, 2 * Math.sqrt(2 * r * 26)) - 130;
       preview.textContent =
-        passed || width < NARROW ? "" : shorten(preview.dataset.text ?? "", room / 8.4);
+        passed || width < NARROW ? "" : shorten(preview.dataset.text ?? "", room / 8.8);
 
       const gap = (strata.tops[i + 1] ?? height) - strata.tops[i];
       const button = get<HTMLElement>(`go-${i}`);

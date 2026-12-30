@@ -237,7 +237,7 @@ const checkboxPlugin = ViewPlugin.fromClass(
 
 const strategyTheme = EditorView.theme({
   "&": {
-    fontSize: "18px",
+    fontSize: "var(--text-body)",
     backgroundColor: "transparent",
   },
   ".cm-scroller": {
@@ -246,7 +246,7 @@ const strategyTheme = EditorView.theme({
   },
   ".cm-content": {
     fontFamily: "var(--font-sans)",
-    fontSize: "18px",
+    fontSize: "var(--text-body)",
     lineHeight: "1.55",
     color: "var(--ink, #1A1614)",
     caretColor: "var(--terracotta, #B8472D)",

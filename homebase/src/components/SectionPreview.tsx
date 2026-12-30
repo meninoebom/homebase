@@ -23,7 +23,7 @@ export function SectionPreview({ horizon, content, onOpen }: Props) {
     <div className="pt-2">
       {isTimeBound && <ProgressMark horizon={horizon} />}
 
-      <div className="flex max-w-[680px] flex-col gap-9">
+      <div className="flex max-w-[680px] flex-col gap-8">
         {sections.map((section, i) => (
           <SectionBlock key={i} section={section} />
         ))}
@@ -48,12 +48,11 @@ function SectionBlock({ section }: { section: PreviewSection }) {
     <section>
       {label && (
         <h3
-          className="m-0 mb-3"
+          className="m-0 mb-2"
           style={{
-            fontSize: "21px",
+            fontSize: "var(--text-body)",
             fontWeight: 600,
             lineHeight: 1.3,
-            letterSpacing: "-0.015em",
             color: "var(--ink-1)",
           }}
         >
@@ -63,7 +62,7 @@ function SectionBlock({ section }: { section: PreviewSection }) {
       {prose && (
         <p
           className="m-0 mb-3"
-          style={{ fontSize: "18px", lineHeight: 1.5, color: "var(--ink-2)" }}
+          style={{ fontSize: "var(--text-body)", lineHeight: 1.5, color: "var(--ink-2)" }}
         >
           {prose}
         </p>
@@ -73,7 +72,7 @@ function SectionBlock({ section }: { section: PreviewSection }) {
           className={`m-0 flex flex-col gap-2 pl-6 marker:text-[var(--accent-2)] ${
             ordered ? "list-decimal" : "list-disc"
           }`}
-          style={{ fontSize: "18px", lineHeight: 1.5, color: "var(--ink-2)" }}
+          style={{ fontSize: "var(--text-body)", lineHeight: 1.5, color: "var(--ink-2)" }}
         >
           {visibleItems.map((item, i) => (
             <PreviewLine key={i} item={item} />
@@ -83,7 +82,7 @@ function SectionBlock({ section }: { section: PreviewSection }) {
       {hiddenCount > 0 && (
         <p
           className="m-0 mt-2 pl-7"
-          style={{ fontSize: "15px", fontWeight: 500, color: "var(--ink-3)" }}
+          style={{ fontSize: "var(--text-label)", fontWeight: 500, color: "var(--ink-3)" }}
         >
           {hiddenCount} more
         </p>
@@ -95,11 +94,11 @@ function SectionBlock({ section }: { section: PreviewSection }) {
 function PreviewLine({ item }: { item: PreviewItem }) {
   if (item.done === null) return <li className="pl-1">{item.text}</li>;
   return (
-    <li className="-ml-6 flex list-none items-baseline gap-3">
+    <li className="-ml-6 flex list-none items-start gap-3">
       <span
         role="img"
         aria-label={item.done ? "Done" : "Not done"}
-        className="inline-grid h-[17px] w-[17px] shrink-0 translate-y-[3px] place-items-center rounded-[4px] border-2 border-current"
+        className="inline-grid h-[17px] w-[17px] mt-[5px] shrink-0 place-items-center rounded-[4px] border-2 border-current"
       >
         {item.done && (
           <svg viewBox="0 0 12 12" className="h-[11px] w-[11px]" aria-hidden="true">
@@ -123,13 +122,13 @@ function OpenButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="group inline-flex cursor-pointer items-center gap-[10px] border-0 bg-transparent p-0 py-1 text-[15px] font-bold text-[var(--accent-1)] transition-colors hover:text-[var(--accent-1-hover)]"
+      className="group inline-flex cursor-pointer items-center gap-[10px] border-0 bg-transparent p-0 py-1 text-label font-semibold text-[var(--accent-1)] transition-colors hover:text-[var(--accent-1-hover)]"
       style={{ fontFamily: "var(--font-sans)" }}
     >
       Open
       <span
         aria-hidden="true"
-        className="text-[18px] font-medium transition-transform duration-200 group-hover:translate-x-[2px]"
+        className="text-body font-medium transition-transform duration-200 group-hover:translate-x-[2px]"
       >
         →
       </span>

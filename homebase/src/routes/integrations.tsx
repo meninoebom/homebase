@@ -52,69 +52,74 @@ export function IntegrationsContent({
     <Room
       title="Use your Homebase with AI"
       onHome={onBack}
-      intro="Everything you write here is plain markdown in your own folder, which is the easiest format to hand to an AI. Point a tool you already have at it and ask."
+      intro="Everything you write here is plain markdown in your own folder, so your AI can read it."
     >
       <div className="room__columns">
         <Section heading="Let your AI know what matters to you">
           <p>
-            Some questions have a better answer when the AI knows who's asking. When you want help
-            planning your month or making a hard choice, for example, it can start from your values,
-            your goals, and what you've set out to do this year, month and week. Your daily entries
-            stay closed unless you ask.
+            When you ask for help planning your month or making a hard choice, your AI can start
+            from your values, your goals, and what you've set out to do this year, month and week.
+            Your daily entries stay closed unless you ask.
           </p>
-          <p>
-            If your assistant can work with files on your computer, like{" "}
-            <strong>Claude Code</strong>, paste it this message. It will ask where your folder is
-            and set itself up.
-          </p>
-          <CopyButton label="Copy setup message" getText={getSetupMessage} />
-          <button type="button" onClick={downloadSkill} className="room__reset">
-            Download the skill file instead
-          </button>
-          <p>
-            If you use a chat website, copy the same writing as text and paste it into the chat.
-          </p>
-          <CopyButton
-            label="Copy my current context"
-            getText={getContext}
-            emptyMessage="There's nothing to copy yet. Write your values or goals first."
-          />
-          <p>
+          <Way heading="If it can work with files on your computer">
+            <p>
+              Paste this message into an assistant like Claude Code. It will ask where your folder
+              is and set itself up.
+            </p>
+            <div className="way__do">
+              <CopyButton label="Copy setup message" getText={getSetupMessage} />
+              <button type="button" onClick={downloadSkill} className="room__reset">
+                Download the skill file instead
+              </button>
+            </div>
+          </Way>
+          <Way heading="If you use a chat website">
+            <p>Copy the same writing as text and paste it into the chat.</p>
+            <div className="way__do">
+              <CopyButton
+                label="Copy my current context"
+                getText={getContext}
+                emptyMessage="There's nothing to copy yet. Write your values or goals first."
+              />
+            </div>
+          </Way>
+          <p className="quiet">
             Keeping daily entries closed is an instruction to the assistant, not a lock. If it runs
             online, whatever it reads goes to the company that runs it.
           </p>
         </Section>
 
-        <div className="stack">
-          <Section heading="Reflect with an AI that can read your folder">
+        <Section heading="Reflect on what you've written">
+          <p>Your AI can also read your daily entries and talk them over with you. Try asking:</p>
+          <ul className="questions">
+            <li>Read my last 30 days and name a theme I haven't named myself.</li>
+            <li>Hold my recent days up against my values. Where am I drifting?</li>
+            <li>I feel stuck. Read the last two weeks and tell me what I sound like.</li>
+          </ul>
+          <Way heading="If it can read your folder">
             <p>
-              Some assistants can read a local folder directly. In <strong>Claude Desktop</strong>,
-              add the filesystem connector and point it at your Homebase folder. In{" "}
-              <strong>Claude Code</strong>, just open the folder in your terminal. Then paste the
-              primer below so it understands your files, and ask:
+              In Claude Desktop, add the filesystem connector and point it at your Homebase folder.
+              In Claude Code, open the folder in your terminal. Then paste this primer, which
+              explains your files.
             </p>
-            <ul className="questions">
-              <li>Read my last 30 days and name a theme I haven't named myself.</li>
-              <li>Hold my recent days up against my values. Where am I drifting?</li>
-              <li>I feel stuck. Read the last two weeks and tell me what I sound like.</li>
-            </ul>
-            <CopyButton label="Copy AI primer" getText={() => AI_PRIMER} />
+            <div className="way__do">
+              <CopyButton label="Copy AI primer" getText={() => AI_PRIMER} />
+            </div>
+            <p className="quiet">
+              You can also save the primer as a file in your folder, and edit it to sound like the
+              kind of reflection you want.
+            </p>
+          </Way>
+          <Way heading="If you use a chat website">
             <p>
-              Tip: you can also save this primer as a file in your folder so any agent picks it up
-              automatically. Edit it to sound like the kind of reflection you actually want.
+              Copy your last 30 days of entries, along with your values, goals and plans, and paste
+              them into a new chat.
             </p>
-          </Section>
-
-          <Section heading="Or paste a recent digest">
-            <p>
-              For tools that take pasted text instead of folder access (claude.ai, ChatGPT), copy a
-              digest of your last 30 days of entries plus your strategy files as one markdown block,
-              then paste it into a new chat. It's assembled here in your browser and only goes to
-              your clipboard.
-            </p>
-            <CopyButton label="Copy last 30 days" getText={getDigest} />
-          </Section>
-        </div>
+            <div className="way__do">
+              <CopyButton label="Copy last 30 days" getText={getDigest} />
+            </div>
+          </Way>
+        </Section>
       </div>
       <p className="room__foot">
         Homebase has no server and no account. Nothing leaves your machine until you choose to share
@@ -130,6 +135,15 @@ function Section({ heading, children }: { heading: string; children: React.React
       <h2>{heading}</h2>
       {children}
     </section>
+  );
+}
+
+function Way({ heading, children }: { heading: string; children: React.ReactNode }) {
+  return (
+    <div className="way">
+      <h3>{heading}</h3>
+      {children}
+    </div>
   );
 }
 

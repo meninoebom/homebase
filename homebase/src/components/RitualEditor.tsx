@@ -63,6 +63,8 @@ export function RitualEditor({
       updateListener,
       EditorView.lineWrapping,
       hubTheme,
+      // Keeps the line being typed clear of the "saved" note at the window's edge.
+      EditorView.scrollMargins.of(() => ({ bottom: 64 })),
     ];
 
     if (placeholderText) {
@@ -113,7 +115,7 @@ const DAY_EDITOR_FONT = "var(--font-sans)";
 
 const hubTheme = EditorView.theme({
   "&": {
-    fontSize: "18px",
+    fontSize: "var(--text-body)",
     backgroundColor: "transparent",
   },
   ".cm-scroller": {
@@ -122,7 +124,7 @@ const hubTheme = EditorView.theme({
   },
   ".cm-content": {
     fontFamily: DAY_EDITOR_FONT,
-    fontSize: "18px",
+    fontSize: "var(--text-body)",
     lineHeight: "1.55",
     color: "var(--color-ink)",
     caretColor: "var(--color-ink)",

@@ -4,11 +4,6 @@
 // (FEEDBACK_EMAIL). To swap to a hosted form in the future, update the
 // constant and the modal body — nothing else changes.
 //
-// Design rooms (per CLAUDE.md "Two rooms, two registers"):
-//   - Strategic accordion (/) — warm bone surface, marigold accent, uppercase
-//     small-caps label. FeedbackLink accepts a `variant` prop to match.
-//   - Day surface (/day) — white surface, gray text, 13px/600 weight.
-//
 // A11y:
 //   - role="dialog" + aria-modal="true" on the dialog panel.
 //   - Esc closes via keydown listener on document.
@@ -23,35 +18,9 @@ const MAILTO_HREF = `mailto:${FEEDBACK_EMAIL}?subject=Homebase%20feedback`;
 
 // ─── FeedbackLink ────────────────────────────────────────────────────────────
 
-interface FeedbackLinkProps {
-  onOpen: () => void;
-  /** "strategic" = warm bone / marigold register (/); "day" = white register (/day). */
-  variant?: "strategic" | "day";
-}
-
-export function FeedbackLink({ onOpen, variant = "day" }: FeedbackLinkProps) {
-  const isStrategic = variant === "strategic";
+export function FeedbackLink({ onOpen }: { onOpen: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="cursor-pointer border-0 bg-transparent p-0 transition-colors"
-      style={
-        isStrategic
-          ? {
-              fontFamily: "var(--font-sans)",
-              fontSize: "14px",
-              fontWeight: 600,
-              letterSpacing: "-0.01em",
-              color: "var(--ink-3)",
-            }
-          : {
-              fontSize: "14px",
-              fontWeight: 600,
-              color: "#6B7280",
-            }
-      }
-    >
+    <button type="button" onClick={onOpen}>
       Feedback
     </button>
   );
@@ -84,97 +53,35 @@ export function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
   if (!isOpen) return null;
 
   return (
-    // Backdrop
-    <div
-      data-testid="feedback-backdrop"
-      onClick={onClose}
-      style={{
-        position: "fixed",
-        inset: 0,
-        backgroundColor: "rgba(0, 0, 0, 0.35)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        zIndex: 50,
-      }}
-    >
-      {/* Dialog panel — stop propagation so clicks inside don't close */}
+    <div data-testid="feedback-backdrop" onClick={onClose} className="about">
+      {/* Clicks inside the panel must not reach the backdrop and close it. */}
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="feedback-modal-title"
         onClick={(e) => e.stopPropagation()}
-        style={{
-          background: "#fff",
-          borderRadius: "14px",
-          padding: "32px 36px",
-          maxWidth: "480px",
-          width: "90vw",
-          position: "relative",
-          fontFamily: "var(--font-sans)",
-        }}
+        className="about__sheet"
       >
-        {/* Close button */}
-        <button
-          ref={closeButtonRef}
-          type="button"
-          onClick={onClose}
-          aria-label="Close feedback modal"
-          style={{
-            position: "absolute",
-            top: "12px",
-            right: "14px",
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            fontSize: "18px",
-            lineHeight: 1,
-            color: "var(--ink-3, #7A7268)",
-          }}
-        >
-          ×
-        </button>
-
-        <h2
-          id="feedback-modal-title"
-          style={{
-            margin: "0 0 12px",
-            fontSize: "18px",
-            fontWeight: 600,
-            color: "var(--ink-1, #1A1613)",
-            letterSpacing: "-0.02em",
-          }}
-        >
-          Send feedback
-        </h2>
-
-        <p
-          style={{
-            margin: "0 0 20px",
-            fontSize: "14px",
-            lineHeight: 1.55,
-            color: "var(--ink-2, #3D3830)",
-          }}
-        >
-          Found a bug or have an idea? Send an email — it goes straight to the person building this.
+        <h2 id="feedback-modal-title">Send feedback</h2>
+        <p>
+          Found a bug or have an idea? Send an email. It goes straight to the person building this.
         </p>
-
-        {/* The address stays in the mailto (that's what makes the link work)
-            but is no longer printed as body text: a personal inbox rendered in
-            full on a public page is a standing invitation to scrapers. */}
-        <a
-          href={MAILTO_HREF}
-          style={{
-            display: "inline-block",
-            fontSize: "14px",
-            fontWeight: 600,
-            color: "#7a2618",
-            textDecoration: "underline",
-            letterSpacing: "-0.01em",
-          }}
-        >
-          Write an email
-        </a>
+        {/* The address stays in the mailto but isn't printed: a personal inbox
+            shown on a public page invites scrapers. */}
+        <div className="room__actions">
+          <a href={MAILTO_HREF} className="action">
+            Write an email
+          </a>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close feedback modal"
+            className="action action--quiet"
+          >
+            Close
+          </button>
+        </div>
       </div>
     </div>
   );
