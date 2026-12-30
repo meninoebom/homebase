@@ -1,67 +1,75 @@
-// The route component wires router + clipboard + filesystem; the presentational
-// IntegrationsContent is the exported seam we render here (same convention as
-// day.test.tsx).
-
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { AI_PRIMER } from "../lib/reflect/primer";
 import { IntegrationsContent } from "./integrations";
+
+const writeText = vi.fn();
 
 function renderContent(overrides: Partial<Parameters<typeof IntegrationsContent>[0]> = {}) {
   const props = {
     onBack: vi.fn(),
-    onCopyPrimer: vi.fn(),
-    onCopyDigest: vi.fn(),
-    primerCopied: false,
-    digestCopied: false,
-    digestBusy: false,
-    digestError: null,
-    primerError: null,
+    getSetupMessage: async () => "setup message",
+    getContext: async () => "my context",
+    getDigest: async () => "my digest",
     ...overrides,
   };
   render(<IntegrationsContent {...props} />);
   return props;
 }
 
+const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+
 describe("IntegrationsContent", () => {
-  it("explains the local-first, point-your-own-AI pitch", () => {
+  beforeEach(() => {
+    writeText.mockReset().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+  });
+
+  it("says what stays private", () => {
     renderContent();
-    expect(screen.getByRole("heading", { name: /use your homebase with ai/i })).toBeInTheDocument();
-    // The privacy promise is the point — assert it's present.
     expect(screen.getByText(/nothing leaves your machine/i)).toBeInTheDocument();
+    expect(screen.getByText(/daily entries stay closed unless you ask/i)).toBeInTheDocument();
+    expect(screen.getByText(/not a lock/i)).toBeInTheDocument();
   });
 
-  it("copies the primer when the primer button is clicked", () => {
-    const { onCopyPrimer } = renderContent();
-    fireEvent.click(screen.getByTestId("copy-primer"));
-    expect(onCopyPrimer).toHaveBeenCalledOnce();
+  it.each([
+    ["Copy setup message", "setup message"],
+    ["Copy my current context", "my context"],
+    ["Copy AI primer", AI_PRIMER],
+    ["Copy last 30 days", "my digest"],
+  ])("%s puts the right text on the clipboard", async (label, text) => {
+    renderContent();
+    press(label);
+    expect(await screen.findByRole("button", { name: "Copied ✓" })).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(text);
   });
 
-  it("copies the digest when the digest button is clicked", () => {
-    const { onCopyDigest } = renderContent();
-    fireEvent.click(screen.getByTestId("copy-digest"));
-    expect(onCopyDigest).toHaveBeenCalledOnce();
+  it("can't be pressed twice while gathering", () => {
+    renderContent({ getDigest: () => new Promise(() => {}) });
+    press("Copy last 30 days");
+    expect(screen.getByRole("button", { name: "Gathering…" })).toBeDisabled();
   });
 
-  it("reflects the copied state on the primer button", () => {
-    renderContent({ primerCopied: true });
-    expect(screen.getByTestId("copy-primer")).toHaveTextContent(/copied/i);
+  it("says so when nothing has been written yet", async () => {
+    renderContent({ getContext: async () => null });
+    press("Copy my current context");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "There's nothing to copy yet. Write your values or goals first.",
+    );
+    expect(writeText).not.toHaveBeenCalled();
   });
 
-  it("disables the digest button and shows progress while gathering", () => {
-    renderContent({ digestBusy: true });
-    const button = screen.getByTestId("copy-digest");
-    expect(button).toBeDisabled();
-    expect(button).toHaveTextContent(/gathering/i);
+  it("tells a folder failure from a clipboard failure", async () => {
+    renderContent({ getDigest: () => Promise.reject(new Error("gone")) });
+    press("Copy last 30 days");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/couldn't read your folder/i);
   });
 
-  it("surfaces a digest error when the folder can't be read", () => {
-    renderContent({ digestError: "Couldn't read your folder just now. Try again in a moment." });
-    expect(screen.getByText(/couldn.t read your folder/i)).toBeInTheDocument();
-  });
-
-  it("surfaces a clipboard failure on the primer instead of looking inert", () => {
-    renderContent({ primerError: "Couldn't reach your clipboard." });
-    expect(screen.getByText(/couldn.t reach your clipboard/i)).toBeInTheDocument();
+  it("surfaces a blocked clipboard instead of looking inert", async () => {
+    writeText.mockRejectedValue(new Error("denied"));
+    renderContent();
+    press("Copy AI primer");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/couldn't reach your clipboard/i);
   });
 
   it("goes home when Homebase is clicked", () => {

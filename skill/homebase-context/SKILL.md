@@ -1,6 +1,6 @@
 ---
 name: homebase-context
-description: Read the user's life values, life goals, and current year, month and week intentions from their Homebase folder, as background for other work. Use when a task depends on what matters to the user (prioritizing, planning, choosing between options, setting goals) or when they mention their values, goals or Homebase. Not for routine coding, and not for reflecting on their journal.
+description: Read the user's life values, life goals, and current year, month and week intentions from their Homebase folder, as background for other work. Use when a good answer depends on who the user is or what they are working toward (planning, choosing between options, personal advice, recommendations, writing about themselves) or when they mention their values, goals or Homebase. Not for routine coding, and not for reflecting on their journal.
 ---
 
 # Homebase context

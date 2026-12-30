@@ -11,6 +11,7 @@ process.env.TZ = "America/Los_Angeles";
 
 export default defineConfig({
   plugins: [react()],
+  server: { fs: { allow: [".."] } },
   test: {
     environment: "jsdom",
     globals: true,

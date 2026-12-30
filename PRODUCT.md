@@ -30,7 +30,7 @@ It exists so that a person never starts from a blank page and always keeps their
 Two claims support it and do not replace it:
 
 - **A folder you own.** Plain markdown on your disk, no account, no server. Other tools also claim this, so it is proof rather than the headline.
-- **It can talk back.** You can point an AI you trust at the folder and ask about your own writing. Homebase has no built-in AI, so copy must not imply that it does.
+- **It can talk back.** You can point an AI you trust at the folder and ask about your own writing, or let it read your values and goals as background for other work. Homebase has no built-in AI, so copy must not imply that it does.
 
 ## Operating Context
 
@@ -38,7 +38,7 @@ Two claims support it and do not replace it:
 - On first launch the person picks a folder. The app's screens sit behind that step. The public page at `/welcome` can be read before it.
 - Files are named by date or horizon: `2026-07-27.md`, `values.md`, `life-goals.md`, `year-2026.md`, `week-2026-W30.md`. People also open, edit, search and version them outside Homebase, so the app is never the only writer.
 - Customization is saved to `homebase.config.json` in the same folder and can be edited by hand.
-- Use with AI (`/integrations`) copies a primer or a 30-day digest to the clipboard. The person decides where it goes.
+- Use with AI (`/integrations`) copies one of four things to the clipboard: a message that installs the `homebase-context` skill, the person's current values, goals and plans as text, a reflection primer, or a 30-day digest. The person decides where it goes.
 
 ## Capabilities and Constraints
 
