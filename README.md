@@ -47,7 +47,7 @@ For a real backup: `git init` inside your homebase folder and push to a private 
 
 ## Reflect on it with an AI
 
-Plain markdown in a folder happens to be the easiest thing there is to hand to an assistant, so Homebase doesn't build one in. The **Use with AI** link in the home footer (`/integrations`) gives you two ways across:
+Plain markdown in a folder happens to be the easiest thing there is to hand to an assistant, so Homebase doesn't build one in. The **Use with AI** link in the home footer (`/integrations`) gives you two ways to do that:
 
 - **Copy the AI primer** and paste it into any tool that can read the folder directly — Claude Desktop with the filesystem connector, or Claude Code with the folder open. The same instructions are checked in at [`skill/homebase-reflection/`](skill/homebase-reflection/) if you'd rather install them as a skill.
 - **Copy a recent digest** — your last 30 days plus your strategy files, assembled in the browser into one markdown block — for tools that only take pasted text.
@@ -56,9 +56,12 @@ Nothing is sent anywhere by Homebase itself. The digest is built locally and goe
 
 ## Use it as context for other work
 
-What you write here can also help an AI with work that has nothing to do with journaling. If an agent is helping you plan a quarter or choose between two projects, it helps if it knows your values and goals.
+Some questions have a better answer when the AI knows who's asking. When you want help planning your month or making a hard choice, for example, it can start from your values, your goals, and what you've set out to do this year, month and week.
 
-The skill in [`skill/homebase-context/`](skill/homebase-context/) does that. Copy that folder into your agent's skills folder (`~/.claude/skills/` for Claude Code), and set the folder path near the top of `SKILL.md` if yours isn't `~/Homebase`. The agent loads it only when a task calls for it.
+- **If your assistant can work with files on your computer,** like Claude Code, click **Copy setup message** on the **Use with AI** page and paste it in. The assistant asks where your folder is and installs the [`homebase-context`](skill/homebase-context/) skill. To install it by hand, copy that folder into your assistant's skills folder (`~/.claude/skills/` for Claude Code) and set the folder path near the top of `SKILL.md`.
+- **If you use a chat website,** click **Copy my current context** and paste the text into the chat.
+
+What the skill reads:
 
 - **By default it reads up to five files:** your values, your life goals, and your current year, month and week.
 - **Your daily entries stay out of it unless you ask.** The agent can read them on your behalf, for example when you say "look at my last week too". Otherwise the skill tells it to leave them closed.

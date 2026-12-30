@@ -4,6 +4,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { AboutModal, isFirstVisit, rememberVisit } from "../components/AboutModal";
+import { AiNote } from "../components/AiNote";
 import { FeedbackLink, FeedbackModal } from "../components/FeedbackModal";
 import { HorizonPanel } from "../components/HorizonPanel";
 import { InstallLink } from "../components/InstallLink";
@@ -47,6 +48,10 @@ function Home() {
     [navigate],
   );
 
+  const hasDirection = Boolean(
+    rows["life-values"].content.trim() && rows["life-goals"].content.trim(),
+  );
+
   const previews = Object.fromEntries(
     HORIZONS.map((id) => [
       id,
@@ -62,22 +67,27 @@ function Home() {
         previews={previews}
         onTravel={travel}
         header={
-          <div className="strata__links">
-            <button type="button" onClick={() => navigate({ to: "/calendar" })}>
-              Look back
-            </button>
-            <button type="button" onClick={() => setAboutOpen(true)}>
-              About
-            </button>
-            <button type="button" onClick={() => navigate({ to: "/settings" })}>
-              Customize
-            </button>
-            <button type="button" onClick={() => navigate({ to: "/integrations" })}>
-              Use with AI
-            </button>
-            <FeedbackLink variant="strategic" onOpen={() => setFeedbackOpen(true)} />
-            <InstallLink />
-          </div>
+          <>
+            <div className="strata__links">
+              <button type="button" onClick={() => navigate({ to: "/calendar" })}>
+                Look back
+              </button>
+              <button type="button" onClick={() => setAboutOpen(true)}>
+                About
+              </button>
+              <button type="button" onClick={() => navigate({ to: "/settings" })}>
+                Customize
+              </button>
+              <button type="button" onClick={() => navigate({ to: "/integrations" })}>
+                Use with AI
+              </button>
+              <FeedbackLink variant="strategic" onOpen={() => setFeedbackOpen(true)} />
+              <InstallLink />
+            </div>
+            {at === "day" && hasDirection && (
+              <AiNote onOpen={() => navigate({ to: "/integrations" })} />
+            )}
+          </>
         }
         renderPanel={(id) =>
           id === "day" ? (
