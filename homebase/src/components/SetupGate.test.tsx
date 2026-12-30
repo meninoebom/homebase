@@ -80,30 +80,11 @@ describe("StarterPracticeChooser", () => {
 });
 
 describe("UnsupportedBrowser", () => {
-  it("tells a desktop visitor which browsers work", () => {
-    render(<UnsupportedBrowser mobile={false} />);
-    expect(screen.getByText(/needs a Chromium browser/i)).toBeInTheDocument();
-    expect(screen.getByText(/Chrome, Edge, Brave, Arc, and Opera/i)).toBeInTheDocument();
-  });
-
-  it("does not promise Safari and Firefox support is coming", () => {
-    render(<UnsupportedBrowser mobile={false} />);
-    // The old copy said they "don't yet" support it. Both vendors have
-    // formally declined, so "yet" was a promise the platform won't keep.
-    expect(screen.queryByText(/don't yet|doesn't yet|not yet/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/declined to implement/i)).toBeInTheDocument();
-  });
-
-  it("tells a phone visitor the device is the problem, not the browser", () => {
-    render(<UnsupportedBrowser mobile={true} />);
-    expect(screen.getByText(/needs a desktop/i)).toBeInTheDocument();
-    expect(screen.getByText(/including Chrome on Android/i)).toBeInTheDocument();
-  });
-
-  it("always offers a way to read what Homebase is", () => {
+  it("says what Homebase is before saying how to open it", () => {
     for (const mobile of [true, false]) {
       const { unmount } = render(<UnsupportedBrowser mobile={mobile} />);
-      expect(screen.getByRole("link", { name: /what Homebase is/i })).toHaveAttribute(
+      expect(screen.getByRole("heading", { name: /journal/i })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /full example/i })).toHaveAttribute(
         "href",
         expect.stringContaining("welcome"),
       );
@@ -111,7 +92,20 @@ describe("UnsupportedBrowser", () => {
     }
   });
 
-  it("offers a phone visitor a way to carry the link to a desktop", () => {
+  it("tells a desktop visitor which browsers work, without promising the others", () => {
+    render(<UnsupportedBrowser mobile={false} />);
+    expect(screen.getByText(/Chrome, Edge, Brave, Arc or Opera/i)).toBeInTheDocument();
+    expect(screen.getByText(/chosen not to support/i)).toBeInTheDocument();
+    expect(screen.queryByText(/don't yet|doesn't yet|not yet/i)).not.toBeInTheDocument();
+  });
+
+  it("tells a phone visitor the device is the problem, not the browser", () => {
+    render(<UnsupportedBrowser mobile={true} />);
+    expect(screen.getByText(/on a computer/i)).toBeInTheDocument();
+    expect(screen.getByText(/no phone or tablet browser/i)).toBeInTheDocument();
+  });
+
+  it("offers a way to carry the link to a browser that works", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
 
@@ -120,11 +114,6 @@ describe("UnsupportedBrowser", () => {
 
     expect(writeText).toHaveBeenCalledWith("https://homebase.you/");
     vi.unstubAllGlobals();
-  });
-
-  it("omits the copy button on desktop, where it would be pointless", () => {
-    render(<UnsupportedBrowser mobile={false} />);
-    expect(screen.queryByRole("button", { name: /copy link/i })).not.toBeInTheDocument();
   });
 });
 

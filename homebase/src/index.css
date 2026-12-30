@@ -207,8 +207,7 @@ body {
   font-weight: 600;
   white-space: nowrap;
 }
-.strata__links button:hover,
-.strata__begin:hover {
+.strata__links button:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -308,10 +307,42 @@ body {
   margin-inline: auto;
 }
 .strata__begin {
-  min-height: 36px;
+  min-height: 44px;
+  padding: 0 22px;
+  margin-top: 20px;
   cursor: pointer;
-  font-size: var(--text-body);
+  font-size: var(--text-label);
   font-weight: 600;
+  color: #16140f;
+  background: #fff;
+  border-radius: 8px;
+}
+.strata__begin:hover {
+  background: #eef1f3;
+}
+.invitation {
+  display: grid;
+  gap: 8px;
+  max-width: 34em;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.invitation strong,
+.doorway p strong {
+  font-weight: 600;
+}
+.invitation__question {
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.layer-page .invitation {
+  margin-bottom: 24px;
+  color: #5c626b;
+}
+.layer-page .invitation__question {
+  color: #16140f;
 }
 .today {
   display: flex;
@@ -1200,6 +1231,20 @@ button .calendar__number,
   font-size: var(--text-body);
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.doorway__example {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.doorway__example div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 16px;
+  padding: 10px 16px;
+}
+.doorway__example dt {
+  font-weight: 600;
 }
 .doorway__choices {
   display: grid;
