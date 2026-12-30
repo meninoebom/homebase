@@ -6,11 +6,11 @@
 
 export function ConfigWriteErrorBanner() {
   return (
-    <div role="alert" className="mb-6 rounded border border-[#FECACA] bg-[#FEF2F2] p-4">
-      <p className="font-sans text-[14px] leading-relaxed text-[#991B1B]">
-        Your last change couldn’t be saved to your folder — it’s shown here but not written to disk.
-        Your folder may be disconnected. Reconnect it under <strong>Your folder</strong> below, then
-        edit again to retry.
+    <div role="alert" className="card card--problem">
+      <p>
+        Your last change couldn’t be saved to your folder. It’s shown here but not written to disk.
+        Your folder may be disconnected. Reconnect it under <strong>Your folder</strong>, then edit
+        again to retry.
       </p>
     </div>
   );

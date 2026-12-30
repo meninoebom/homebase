@@ -64,9 +64,9 @@ describe("IntegrationsContent", () => {
     expect(screen.getByText(/couldn.t reach your clipboard/i)).toBeInTheDocument();
   });
 
-  it("navigates back when Done is clicked", () => {
+  it("goes home when Homebase is clicked", () => {
     const { onBack } = renderContent();
-    fireEvent.click(screen.getByRole("button", { name: /done/i }));
+    fireEvent.click(screen.getByRole("button", { name: /homebase/i }));
     expect(onBack).toHaveBeenCalledOnce();
   });
 });

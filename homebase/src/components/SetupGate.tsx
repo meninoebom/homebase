@@ -25,6 +25,7 @@ import {
   requestHomebaseFolderPermission,
   savedHomebaseFolderName,
 } from "../lib/fs";
+import { Doorway } from "./Room";
 
 // The static marketing page in public/welcome/. It is the only surface a
 // stranger can read before granting filesystem access, so every dead end in
@@ -116,91 +117,72 @@ export function SetupGate({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#F2EDE0] px-6 text-center">
-      <div className="flex max-w-xl flex-col items-center gap-6">
-        {state.kind === "unsupported" && <UnsupportedBrowser mobile={isMobileBrowser()} />}
+    <Doorway>
+      {state.kind === "unsupported" && <UnsupportedBrowser mobile={isMobileBrowser()} />}
 
-        {state.kind === "first-run" && (
-          <>
-            <h1 className="font-sans text-[34px] leading-[1.1] font-semibold tracking-[-0.03em] text-[#16140F]">
-              Welcome to Homebase.
-            </h1>
-            <p className="font-sans text-[17px] leading-relaxed text-[#3F3830]">
-              Homebase stores everything you write as plain text files in a folder on your computer.
-              You pick the folder; Homebase never moves it, and you can back it up like any other
-              folder.
-            </p>
-            <p className="font-sans text-[17px] leading-relaxed text-[#3F3830]">
-              Choose any folder you like. A <code className="font-mono text-[13px]">Homebase</code>{" "}
-              folder in your home directory (
-              <code className="font-mono text-[13px]">~/Homebase</code>) works well. Keeping it out
-              of <code className="font-mono text-[13px]">Documents</code> and{" "}
-              <code className="font-mono text-[13px]">Desktop</code> avoids iCloud making
-              sync-conflict copies of files you edit often. You only need to do this once.
-            </p>
-            <button
-              type="button"
-              onClick={chooseFolder}
-              className="rounded bg-[#7A2618] px-5 py-2.5 font-sans text-[16px] font-semibold text-white hover:bg-[#5C1C11]"
-            >
-              Choose folder
-            </button>
-            <a
-              href={WELCOME_URL}
-              className="font-sans text-[15px] text-[#3F3830] underline hover:text-[#7A2618]"
-            >
-              What is Homebase?
-            </a>
-          </>
-        )}
+      {state.kind === "first-run" && (
+        <>
+          <h1>Welcome to Homebase.</h1>
+          <p>
+            Homebase stores everything you write as plain text files in a folder on your computer.
+            You pick the folder; Homebase never moves it, and you can back it up like any other
+            folder.
+          </p>
+          <p>
+            Choose any folder you like. A <code>Homebase</code> folder in your home directory (
+            <code>~/Homebase</code>) works well. Keeping it out of <code>Documents</code> and{" "}
+            <code>Desktop</code> avoids iCloud making sync-conflict copies of files you edit often.
+            You only need to do this once.
+          </p>
+          <button type="button" onClick={chooseFolder} className="action">
+            Choose folder
+          </button>
+          <a href={WELCOME_URL} className="doorway__link">
+            What is Homebase?
+          </a>
+        </>
+      )}
 
-        {state.kind === "reconnect" && (
-          <>
-            <h1 className="font-sans text-[34px] leading-[1.1] font-semibold tracking-[-0.03em] text-[#16140F]">
-              Welcome back.
-            </h1>
-            <p className="font-sans text-[17px] leading-relaxed text-[#3F3830]">
-              Your browser needs you to re-confirm access to your Homebase folder. Click below to
-              reconnect. You shouldn&rsquo;t need to pick the folder again.
-            </p>
-            <button
-              type="button"
-              onClick={async () => {
-                const handle = await requestHomebaseFolderPermission();
-                if (handle) {
-                  setState(await readyOrMissing(handle));
-                  return;
-                }
-                // Permission still denied. Fall back to picking again (rare:
-                // e.g. user revoked or deleted the folder).
-                setState({ kind: "first-run" });
-              }}
-              className="rounded bg-[#7A2618] px-5 py-2.5 font-sans text-[16px] font-semibold text-white hover:bg-[#5C1C11]"
-            >
-              Reconnect
-            </button>
-          </>
-        )}
+      {state.kind === "reconnect" && (
+        <>
+          <h1>Welcome back.</h1>
+          <p>
+            Your browser needs you to re-confirm access to your Homebase folder. Click below to
+            reconnect. You shouldn&rsquo;t need to pick the folder again.
+          </p>
+          <button
+            type="button"
+            onClick={async () => {
+              const handle = await requestHomebaseFolderPermission();
+              if (handle) {
+                setState(await readyOrMissing(handle));
+                return;
+              }
+              // Permission still denied. Fall back to picking again (rare:
+              // e.g. user revoked or deleted the folder).
+              setState({ kind: "first-run" });
+            }}
+            className="action"
+          >
+            Reconnect
+          </button>
+        </>
+      )}
 
-        {state.kind === "missing" && <MissingFolder name={state.name} onChoose={chooseFolder} />}
+      {state.kind === "missing" && <MissingFolder name={state.name} onChoose={chooseFolder} />}
 
-        {state.kind === "error" && (
-          <>
-            <h1 className="font-sans text-[34px] leading-[1.1] font-semibold tracking-[-0.03em] text-[#16140F]">
-              Something went wrong.
-            </h1>
-            <p className="font-mono text-[13px] text-[#6B7280]">{state.message}</p>
-            <button
-              type="button"
-              onClick={() => setState({ kind: "first-run" })}
-              className="rounded bg-[#7A2618] px-5 py-2.5 font-sans text-[16px] font-semibold text-white hover:bg-[#5C1C11]"
-            >
-              Try again
-            </button>
-          </>
-        )}
-      </div>
-    </main>
+      {state.kind === "error" && (
+        <>
+          <h1>Something went wrong.</h1>
+          <p>
+            <code>{state.message}</code>
+          </p>
+          <button type="button" onClick={() => setState({ kind: "first-run" })} className="action">
+            Try again
+          </button>
+        </>
+      )}
+    </Doorway>
   );
 }
 
@@ -221,13 +203,11 @@ async function readyOrMissing(handle: FileSystemDirectoryHandle): Promise<GateSt
 export function MissingFolder({ name, onChoose }: { name: string | null; onChoose: () => void }) {
   return (
     <>
-      <h1 className="font-sans text-[34px] leading-[1.1] font-semibold tracking-[-0.03em] text-[#16140F]">
-        Homebase can&rsquo;t find your folder.
-      </h1>
-      <p className="font-sans text-[17px] leading-relaxed text-[#3F3830]">
+      <h1>Homebase can&rsquo;t find your folder.</h1>
+      <p>
         {name ? (
           <>
-            The folder named <code className="font-mono text-[13px]">{name}</code> is
+            The folder named <code>{name}</code> is
           </>
         ) : (
           <>Your Homebase folder is</>
@@ -235,15 +215,11 @@ export function MissingFolder({ name, onChoose }: { name: string | null; onChoos
         no longer where it was. It may have been moved, renamed, or deleted, or it lives on a drive
         that isn&rsquo;t connected.
       </p>
-      <p className="font-sans text-[17px] leading-relaxed text-[#3F3830]">
+      <p>
         Homebase never deletes your files, so your writing is wherever the folder went. Choose the
         folder again to pick up where you left off, or choose a new one to start fresh.
       </p>
-      <button
-        type="button"
-        onClick={onChoose}
-        className="rounded bg-[#7A2618] px-5 py-2.5 font-sans text-[16px] font-semibold text-white hover:bg-[#5C1C11]"
-      >
+      <button type="button" onClick={onChoose} className="action">
         Choose folder
       </button>
     </>
@@ -277,36 +253,26 @@ export function UnsupportedBrowser({ mobile }: { mobile: boolean }) {
 
   return (
     <>
-      <h1 className="font-sans text-[34px] leading-[1.1] font-semibold tracking-[-0.03em] text-[#16140F]">
-        {mobile ? "Homebase needs a desktop." : "Homebase needs a Chromium browser."}
-      </h1>
+      <h1>{mobile ? "Homebase needs a desktop." : "Homebase needs a Chromium browser."}</h1>
       {mobile ? (
-        <p className="font-sans text-[17px] leading-relaxed text-[#3F3830]">
+        <p>
           Homebase writes markdown files straight into a folder on your computer. No phone or tablet
           browser can do that, including Chrome on Android, so there is nothing to switch to here.
-          On a desktop, open <span className="font-mono text-[13px]">homebase.you</span> in Chrome,
-          Edge, Brave, or Arc.
+          On a desktop, open <code>homebase.you</code> in Chrome, Edge, Brave, or Arc.
         </p>
       ) : (
-        <p className="font-sans text-[17px] leading-relaxed text-[#3F3830]">
+        <p>
           Homebase writes markdown files straight into a folder on your computer. That takes the
           File System Access API, which Chrome, Edge, Brave, Arc, and Opera support. Safari and
           Firefox have both declined to implement it, so this is not a gap that closes on its own.
         </p>
       )}
-      <div className="flex flex-wrap items-center justify-center gap-4">
-        <a
-          href={WELCOME_URL}
-          className="rounded bg-[#7A2618] px-5 py-2.5 font-sans text-[16px] font-semibold text-white hover:bg-[#5C1C11]"
-        >
+      <div className="doorway__actions">
+        <a href={WELCOME_URL} className="action">
           See what Homebase is
         </a>
         {mobile && canCopy && (
-          <button
-            type="button"
-            onClick={copyLink}
-            className="cursor-pointer rounded border border-[#D1D5DB] px-4 py-2 font-sans text-[13px] text-[#374151] hover:border-[#9CA3AF]"
-          >
+          <button type="button" onClick={copyLink} className="action action--quiet">
             {copied ? "Copied ✓" : "Copy link for later"}
           </button>
         )}
@@ -336,66 +302,44 @@ export function StarterPracticeChooser({
   const selected = presets.find((p) => p.id === selectedId) ?? presets[0];
 
   return (
-    <main className="min-h-screen bg-[#F2EDE0]">
-      <div className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-6 px-6 py-12">
-        <div className="text-center">
-          <h1 className="font-sans text-[34px] leading-[1.1] font-semibold tracking-[-0.03em] text-[#16140F]">
-            Pick a starter practice.
-          </h1>
-          <p className="mt-3 font-sans text-[17px] leading-relaxed text-[#3F3830]">
-            This sets up the sections on your daily page. It&rsquo;s just a starting point: you can
-            rename, reorder, add, or remove sections any time from Customize.
-          </p>
-        </div>
+    <Doorway>
+      <h1>Pick a starter practice.</h1>
+      <p>
+        This sets up the sections on your daily page. It&rsquo;s just a starting point: you can
+        rename, reorder, add, or remove sections any time from Customize.
+      </p>
 
-        <fieldset className="flex flex-col gap-2">
-          <legend className="sr-only">Starter practice</legend>
-          {presets.map((preset) => {
-            const active = preset.id === selected.id;
-            return (
-              <label
-                key={preset.id}
-                className={`flex cursor-pointer flex-col gap-1 rounded border px-4 py-3 text-left ${
-                  active
-                    ? "border-[#7A2618] bg-[#F6F1E5]"
-                    : "border-[#E5E7EB] bg-white hover:border-[#9CA3AF]"
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <input
-                    type="radio"
-                    name="starter-practice"
-                    value={preset.id}
-                    checked={active}
-                    onChange={() => setSelectedId(preset.id)}
-                    className="h-4 w-4 accent-[#7A2618]"
-                  />
-                  <span className="font-sans text-[18px] font-semibold text-[#16140F]">
-                    {preset.title}
-                  </span>
-                </span>
-                <span className="pl-7 font-sans text-[16px] leading-relaxed text-[#5B5145]">
-                  {preset.description}
-                </span>
-              </label>
-            );
-          })}
-        </fieldset>
+      <fieldset className="doorway__choices">
+        <legend className="sr-only">Starter practice</legend>
+        {presets.map((preset) => {
+          const active = preset.id === selected.id;
+          return (
+            <label key={preset.id}>
+              <input
+                type="radio"
+                name="starter-practice"
+                value={preset.id}
+                checked={active}
+                onChange={() => setSelectedId(preset.id)}
+              />
+              <strong>{preset.title}</strong>
+              <span>{preset.description}</span>
+            </label>
+          );
+        })}
+      </fieldset>
 
-        <div className="flex justify-center">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setBusy(true);
-              onChoose(selected);
-            }}
-            className="rounded bg-[#7A2618] px-5 py-2.5 font-sans text-[16px] font-semibold text-white hover:bg-[#5C1C11] disabled:opacity-60"
-          >
-            {busy ? "Setting up…" : `Start with ${selected.title}`}
-          </button>
-        </div>
-      </div>
-    </main>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => {
+          setBusy(true);
+          onChoose(selected);
+        }}
+        className="action"
+      >
+        {busy ? "Setting up…" : `Start with ${selected.title}`}
+      </button>
+    </Doorway>
   );
 }
