@@ -54,6 +54,17 @@ Plain markdown in a folder happens to be the easiest thing there is to hand to a
 
 Nothing is sent anywhere by Homebase itself. The digest is built locally and goes to your clipboard; where it travels from there is your call.
 
+## Use it as context for other work
+
+What you write here can also help an AI with work that has nothing to do with journaling. If an agent is helping you plan a quarter or choose between two projects, it helps if it knows your values and goals.
+
+The skill in [`skill/homebase-context/`](skill/homebase-context/) does that. Copy that folder into your agent's skills folder (`~/.claude/skills/` for Claude Code), and set the folder path near the top of `SKILL.md` if yours isn't `~/Homebase`. The agent loads it only when a task calls for it.
+
+- **By default it reads up to five files:** your values, your life goals, and your current year, month and week.
+- **Your daily entries stay out of it unless you ask.** The agent can read them on your behalf, for example when you say "look at my last week too". Otherwise the skill tells it to leave them closed.
+
+That second point is an instruction to the agent, not a lock: any agent with access to your folder is able to open any file in it. If your agent runs on a hosted model, whatever it reads is sent to that provider.
+
 ## Contribute
 
 Homebase is small and personal, but it's open source ([MIT](LICENSE)) and contributions are welcome. Some ways in:
