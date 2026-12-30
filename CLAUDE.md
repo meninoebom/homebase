@@ -81,6 +81,10 @@ The fix when you catch it: branch off the latest `origin/main`, cherry-pick the 
 
 Writing surfaces (`/day`, and the sheet on `/horizon/$id`) stay white with 18px body text. The typeface is one token, `--font-sans` in `homebase/src/index.css`; use it instead of naming a font. Italic is reserved for markdown the user typed.
 
+### The calendar's colors come from file modified times
+
+`/calendar` (`homebase/src/lib/journal.ts`) colors a day by the hour it was last written. Homebase does not save that hour, so it uses the file's modified time, and only when that falls on the file's own day or before 4am the next morning. A folder that was cloned, synced or copied carries the date of the copy, so those days stay gray. Don't loosen the check to get more color: a wrong hour is worse than none. The calendar reads the folder itself and stays out of the ritual and strategy stores, which are pinned to the current day and period.
+
 ### A moved or deleted folder still reports permission "granted"
 
 When the picked folder is moved, renamed, or deleted, the remembered handle keeps `queryPermission() === "granted"`, and `getFileHandle(name)` throws `NotFoundError`, the same error as one missing file. The fs layer maps that to "no file yet", so every note rendered blank, which looks like lost writing. Only listing the directory tells the two apart. `SetupGate` now lists the folder once before rendering (`folderIsReachable` in `homebase/src/lib/fs.ts`) and shows a "can't find your folder" screen instead. Don't treat a per-file `NotFoundError` as proof the folder exists.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { extractCollapsedPreview, extractSections } from "./markdown-preview";
+import { extractCollapsedPreview, extractSections, readingLines } from "./markdown-preview";
 
 const section = (patch: object) => ({
   heading: null,
@@ -10,6 +10,25 @@ const section = (patch: object) => ({
 });
 
 const bullets = (...texts: string[]) => texts.map((text) => ({ text, done: null }));
+
+describe("readingLines", () => {
+  it("keeps every line, without the markdown marks", () => {
+    const lines = readingLines(
+      "# Craft\n\n- [x] **Sand** it\n  - twice\n2. Oil\nLoose words\nand more",
+    );
+    expect(
+      lines.map((line) => [line.kind, line.marker, line.text, line.done, line.indent]),
+    ).toEqual([
+      ["heading", "", "Craft", null, 0],
+      ["gap", "", "", null, 0],
+      ["item", "•", "Sand it", true, 0],
+      ["item", "•", "twice", null, 1],
+      ["item", "2.", "Oil", null, 0],
+      ["text", "", "Loose words", null, 0],
+      ["text", "", "and more", null, 0],
+    ]);
+  });
+});
 
 describe("extractSections", () => {
   it("returns nothing for empty, heading-only, or rule-only content", () => {

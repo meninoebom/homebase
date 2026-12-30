@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as DayRouteImport } from './routes/day'
+import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as HorizonIdRouteImport } from './routes/horizon.$id'
 
@@ -30,6 +31,11 @@ const DayRoute = DayRouteImport.update({
   path: '/day',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CalendarRoute = CalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -43,6 +49,7 @@ const HorizonIdRoute = HorizonIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/calendar': typeof CalendarRoute
   '/day': typeof DayRoute
   '/integrations': typeof IntegrationsRoute
   '/settings': typeof SettingsRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/calendar': typeof CalendarRoute
   '/day': typeof DayRoute
   '/integrations': typeof IntegrationsRoute
   '/settings': typeof SettingsRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/calendar': typeof CalendarRoute
   '/day': typeof DayRoute
   '/integrations': typeof IntegrationsRoute
   '/settings': typeof SettingsRoute
@@ -65,14 +74,34 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/day' | '/integrations' | '/settings' | '/horizon/$id'
+  fullPaths:
+    | '/'
+    | '/calendar'
+    | '/day'
+    | '/integrations'
+    | '/settings'
+    | '/horizon/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/day' | '/integrations' | '/settings' | '/horizon/$id'
-  id: '__root__' | '/' | '/day' | '/integrations' | '/settings' | '/horizon/$id'
+  to:
+    | '/'
+    | '/calendar'
+    | '/day'
+    | '/integrations'
+    | '/settings'
+    | '/horizon/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/calendar'
+    | '/day'
+    | '/integrations'
+    | '/settings'
+    | '/horizon/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CalendarRoute: typeof CalendarRoute
   DayRoute: typeof DayRoute
   IntegrationsRoute: typeof IntegrationsRoute
   SettingsRoute: typeof SettingsRoute
@@ -102,6 +131,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/calendar': {
+      id: '/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -121,6 +157,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CalendarRoute: CalendarRoute,
   DayRoute: DayRoute,
   IntegrationsRoute: IntegrationsRoute,
   SettingsRoute: SettingsRoute,

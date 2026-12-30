@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { contrast, daylightAt, glowStrength, hourOf, mix, textOn } from "./daylight";
+import { contrast, daylightAt, glowStrength, hourOf, mix, skyBand, textOn } from "./daylight";
 
 const EVERY_TEN_MINUTES = Array.from({ length: 145 }, (_, i) => i / 6);
 
@@ -31,6 +31,13 @@ describe("text contrast at every hour", () => {
       const { layers, dark } = daylightAt(hour);
       const glowing = mix(layers[4], layers[5], glowStrength(dark) * 0.85);
       expect(contrast(textOn(layers[4]), glowing)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("is at least 4.5 anywhere on the strip of sky above the calendar", () => {
+    for (const hour of EVERY_TEN_MINUTES) {
+      const [top, bottom] = skyBand(hour);
+      expect(contrast(textOn(top), bottom)).toBeGreaterThanOrEqual(4.5);
     }
   });
 

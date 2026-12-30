@@ -96,3 +96,9 @@ export function contrast(a: Rgb, b: Rgb): number {
 export function textOn(background: Rgb): Rgb {
   return contrast(WHITE, background) > contrast(INK, background) ? WHITE : INK;
 }
+
+/** Top and bottom of a strip of sky that text can sit anywhere on. */
+export function skyBand(hour: number): [Rgb, Rgb] {
+  const { skyTop, skyBottom } = daylightAt(hour);
+  return [skyTop, mix(skyTop, skyBottom, 0.12)];
+}

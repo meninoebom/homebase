@@ -195,6 +195,28 @@ export async function listTopLevelFiles(): Promise<string[]> {
   return names;
 }
 
+export interface FileSnapshot {
+  name: string;
+  text: string;
+  lastModified: number;
+}
+
+/** Read every top-level file whose name passes `wanted`, in one pass. */
+export async function readTopLevelFiles(
+  wanted: (name: string) => boolean,
+): Promise<FileSnapshot[]> {
+  const reads: Promise<FileSnapshot>[] = [];
+  for await (const [name, handle] of rootOrThrow().entries()) {
+    if (handle.kind !== "file" || !wanted(name)) continue;
+    reads.push(
+      (handle as FileSystemFileHandle)
+        .getFile()
+        .then(async (file) => ({ name, text: await file.text(), lastModified: file.lastModified })),
+    );
+  }
+  return Promise.all(reads);
+}
+
 async function readAt(root: FileSystemDirectoryHandle, segments: string[]): Promise<string> {
   try {
     let dir = root;
