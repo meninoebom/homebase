@@ -24,7 +24,7 @@ const CHECKBOX_RE = /^\[([ xX])\]\s*/;
 const RULE_RE = /^([-*_])(?:\s*\1){2,}$/;
 
 /** The preview is plain text, so `**bold**` and links show their words only. */
-function plain(text: string): string {
+export function plain(text: string): string {
   return text
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/(\*\*|__|~~)(?=\S)(.+?)(?<=\S)\1/g, "$2")
@@ -86,6 +86,39 @@ export function extractSections(content: string): PreviewSection[] {
   return sections.filter(
     (s, i) => s.items.length > 0 || (s.intro !== null && (i === 0 || s.heading !== null)),
   );
+}
+
+export interface ReadingLine {
+  kind: "heading" | "item" | "text" | "gap";
+  text: string;
+  /** The bullet or number an item starts with. */
+  marker: string;
+  done: boolean | null;
+  indent: number;
+}
+
+/** Every line, for reading. Unlike the preview above, nothing is left out. */
+export function readingLines(content: string): ReadingLine[] {
+  return content
+    .trim()
+    .split("\n")
+    .map((raw) => {
+      const line = raw.trim();
+      const base = { text: "", marker: "", done: null, indent: 0 };
+      if (line === "" || RULE_RE.test(line)) return { ...base, kind: "gap" };
+      const heading = HEADING_RE.exec(line);
+      if (heading) return { ...base, kind: "heading", text: plain(heading[1]) };
+      const item = ITEM_RE.exec(line);
+      if (!item) return { ...base, kind: "text", text: plain(line) };
+      const box = CHECKBOX_RE.exec(item[2] ?? "");
+      return {
+        kind: "item",
+        text: plain((item[2] ?? "").replace(CHECKBOX_RE, "")),
+        marker: item[1] ? `${item[1]}.` : "•",
+        done: box ? box[1] !== " " : null,
+        indent: Math.min(3, Math.floor((raw.length - raw.trimStart().length) / 2)),
+      };
+    });
 }
 
 /** Single faint line shown under a collapsed row's title. */

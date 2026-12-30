@@ -63,6 +63,9 @@ function Home() {
         onTravel={travel}
         header={
           <div className="strata__links">
+            <button type="button" onClick={() => navigate({ to: "/calendar" })}>
+              Look back
+            </button>
             <button type="button" onClick={() => setAboutOpen(true)}>
               About
             </button>
