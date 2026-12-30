@@ -128,18 +128,14 @@ export function EditorBody({ horizon }: { horizon: Horizon }) {
               the time `row.loaded` flipped to true, the placeholder was already
               baked in and could not be retracted. Dropping it entirely is the
               cleanest fix. */}
-            <div className="relative max-w-[62ch]">
-              <MarkdownEditor
-                label={LAYER_TITLE[horizon]}
-                value={row.content}
-                onChange={(v) => setContent(horizon, v)}
-                onSave={flushNow}
-                autoFocus
-              />
-              <span className="absolute -right-2 bottom-0">
-                <SaveIndicator status={row.saveStatus} />
-              </span>
-            </div>
+            <MarkdownEditor
+              label={LAYER_TITLE[horizon]}
+              value={row.content}
+              onChange={(v) => setContent(horizon, v)}
+              onSave={flushNow}
+              autoFocus
+            />
+            <SaveIndicator status={row.saveStatus} />
           </>
         )}
       </div>

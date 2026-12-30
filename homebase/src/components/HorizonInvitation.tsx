@@ -34,7 +34,7 @@ export function HorizonInvitation({ horizon }: Props) {
 function Block({ children }: { children: React.ReactNode }) {
   return (
     <p
-      className="horizon-invitation mb-3 max-w-[62ch] font-sans text-body leading-[1.5]"
+      className="horizon-invitation mb-3 font-sans text-body leading-[1.5]"
       style={{ color: "var(--ink-3)" }}
     >
       {children}
@@ -45,7 +45,7 @@ function Block({ children }: { children: React.ReactNode }) {
 function Key({ children }: { children: React.ReactNode }) {
   return (
     <span
-      className="mx-[3px] inline-block px-[7px] py-[2px] font-sans text-small uppercase tracking-[0.1em]"
+      className="mx-[3px] inline-block px-[7px] py-[2px] font-sans text-small"
       style={{
         color: "var(--ink-3)",
         border: "1px solid var(--hairline-2, #D9D2C0)",

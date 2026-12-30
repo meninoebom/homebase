@@ -10,12 +10,12 @@
   --font-sans:
     "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
 
-  /* One size per job, and two weights: 400 for reading, 600 for names and
-     controls. Two sizes that sit close together read as a mistake, so reach
+  /* One size per job. Weights: 400 for reading, 600 for names and controls,
+     700 for page titles only. Two sizes that sit close together read as a mistake, so reach
      for weight or color before adding a step. */
   --text-display: clamp(40px, min(5.4vw, 8.6vh), 68px);
   --text-display--line-height: 1.05;
-  --text-headline: clamp(32px, 3.6vw, 44px);
+  --text-headline: clamp(36px, 3.9vw, 56px);
   --text-headline--line-height: 1.1;
   --text-title: 24px;
   --text-title--line-height: 1.25;
@@ -114,26 +114,6 @@ body {
   background-color: var(--paper-2);
   color: var(--ink-1);
   font-family: var(--font-sans);
-}
-
-/* ----- Save indicator: pulses while saving, settles to accent on save. */
-@keyframes save-indicator-pulse {
-  0%,
-  100% {
-    opacity: 0.3;
-  }
-  50% {
-    opacity: 0.7;
-  }
-}
-.save-indicator-pulse {
-  animation: save-indicator-pulse 1.6s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .save-indicator-pulse {
-    animation: none;
-    opacity: 0.7;
-  }
 }
 
 /* ----- Carry-over "clear" link hover — darker accent. */
@@ -264,7 +244,7 @@ body {
 .strata__panel > h2 {
   flex: none;
   font-size: var(--text-display);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.03em;
   text-align: center;
@@ -570,7 +550,7 @@ body {
 .calendar__title h1,
 .room__bar h1 {
   font-size: var(--text-headline);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.03em;
 }
@@ -1206,7 +1186,7 @@ button .calendar__number,
 }
 .doorway h1 {
   font-size: var(--text-headline);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.03em;
   text-wrap: balance;
@@ -1311,7 +1291,7 @@ button .calendar__number,
 .layer-page h1,
 .trouble h1 {
   font-size: var(--text-headline);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
   text-wrap: balance;
@@ -1370,7 +1350,7 @@ button .calendar__number,
   font-size: var(--text-label);
   color: #5c626b;
 }
-.day__saved {
+.layer-page__saved {
   position: sticky;
   bottom: 8px;
   width: fit-content;

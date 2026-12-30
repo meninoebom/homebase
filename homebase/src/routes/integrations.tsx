@@ -52,7 +52,7 @@ export function IntegrationsContent({
     <Room
       title="Use your Homebase with AI"
       onHome={onBack}
-      intro="Everything you write here is plain markdown in your own folder, so your AI can read it."
+      intro="Everything you write here is plain markdown in your own folder. Nothing goes to an AI until you hand it over."
     >
       <div className="room__columns">
         <Section heading="Let your AI know what matters to you">
@@ -113,7 +113,8 @@ export function IntegrationsContent({
           <Way heading="If you use a chat website">
             <p>
               Copy your last 30 days of entries, along with your values, goals and plans, and paste
-              them into a new chat.
+              them into a new chat. It's assembled here in your browser and only goes to your
+              clipboard.
             </p>
             <div className="way__do">
               <CopyButton label="Copy last 30 days" getText={getDigest} />

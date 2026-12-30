@@ -34,7 +34,7 @@ export function HorizonLoadError({ onRetry }: { onRetry?: () => void }) {
           style={{
             fontFamily: "var(--font-sans)",
             fontSize: "var(--text-label)",
-            fontWeight: 700,
+            fontWeight: 600,
             color: "var(--accent-1)",
           }}
         >

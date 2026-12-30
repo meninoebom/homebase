@@ -158,7 +158,10 @@ function DayPage() {
         ))}
 
       {status && (
-        <p className="day__saved" style={!saving && saveError ? { color: "#a3230f" } : undefined}>
+        <p
+          className="layer-page__saved"
+          style={!saving && saveError ? { color: "#a3230f" } : undefined}
+        >
           {status}
         </p>
       )}

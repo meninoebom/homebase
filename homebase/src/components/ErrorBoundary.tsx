@@ -39,7 +39,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <div className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-6 px-6 text-center">
-        <h1 className="font-sans text-headline font-semibold tracking-tight text-[#16140f]">
+        <h1 className="font-sans text-headline font-bold tracking-tight text-[#16140f]">
           Homebase hit a bug.
         </h1>
         <p className="font-sans text-body text-[#4a5058]">

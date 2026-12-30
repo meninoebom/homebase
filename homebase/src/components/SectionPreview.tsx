@@ -82,7 +82,7 @@ function SectionBlock({ section }: { section: PreviewSection }) {
       {hiddenCount > 0 && (
         <p
           className="m-0 mt-2 pl-7"
-          style={{ fontSize: "var(--text-label)", fontWeight: 500, color: "var(--ink-3)" }}
+          style={{ fontSize: "var(--text-label)", color: "var(--ink-3)" }}
         >
           {hiddenCount} more
         </p>
@@ -128,7 +128,7 @@ function OpenButton({ onClick }: { onClick: () => void }) {
       Open
       <span
         aria-hidden="true"
-        className="text-body font-medium transition-transform duration-200 group-hover:translate-x-[2px]"
+        className="text-body transition-transform duration-200 group-hover:translate-x-[2px]"
       >
         →
       </span>
