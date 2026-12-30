@@ -3,6 +3,7 @@
 
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { useNow } from "../hooks/useNow";
+import { useTitleBarColor } from "../hooks/useTitleBarColor";
 import { css, daylightAt, hourOf, skyBand, textOn } from "../lib/daylight";
 import { LAYERS, type LayerId } from "../lib/strata";
 
@@ -23,6 +24,7 @@ interface RoomProps {
 
 export function Room({ title, intro, onHome, children }: RoomProps) {
   const now = useNow();
+  useTitleBarColor(daylightAt(hourOf(now)).skyTop);
   return (
     <main className="room">
       <header className="room__bar" style={skyBar(now)}>
@@ -47,6 +49,7 @@ interface SheetPageProps extends HTMLAttributes<HTMLElement> {
 /** A page you write on: a white sheet on the color of the layer it belongs to. */
 export function SheetPage({ layer, onHome, actions, children, ...rest }: SheetPageProps) {
   const color = daylightAt(hourOf(useNow())).layers[LAYERS.indexOf(layer)];
+  useTitleBarColor(color);
   return (
     <main {...rest} className="strategy-scope layer-page" style={{ background: css(color) }}>
       <div className="layer-page__bar" style={{ color: css(textOn(color)) }}>
@@ -68,6 +71,7 @@ const CENTER = 2500;
 /** The home page's sphere, seen from outside, with one white sheet in front. */
 export function Doorway({ children }: { children: ReactNode }) {
   const { skyTop, skyBottom, layers } = daylightAt(hourOf(useNow()));
+  useTitleBarColor(skyTop);
   return (
     <main
       className="doorway"

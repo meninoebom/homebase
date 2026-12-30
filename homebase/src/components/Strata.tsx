@@ -6,6 +6,7 @@
 // so draw() writes to the DOM through refs and React renders only the contents.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useTitleBarColor } from "../hooks/useTitleBarColor";
 import { CORE_COLOR, css, daylightAt, glowStrength, hourOf, textOn } from "../lib/daylight";
 import { CORE, LAYERS, labelArc, panelBox, strataAt, type LayerId } from "../lib/strata";
 
@@ -46,6 +47,7 @@ export function Strata({ at, now, previews, onTravel, header, renderPanel }: Pro
   const scene = useRef<HTMLElement>(null);
   const depth = useRef(goal);
   const hour = hourOf(now);
+  useTitleBarColor(daylightAt(hour).skyTop);
 
   const draw = useCallback(() => {
     const root = scene.current;
