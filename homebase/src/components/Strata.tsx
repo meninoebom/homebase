@@ -6,7 +6,7 @@
 // so draw() writes to the DOM through refs and React renders only the contents.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
-import { css, daylightAt, glowStrength, hourOf, textOn } from "../lib/daylight";
+import { CORE_COLOR, css, daylightAt, glowStrength, hourOf, textOn } from "../lib/daylight";
 import { CORE, LAYERS, labelArc, panelBox, strataAt, type LayerId } from "../lib/strata";
 
 export const LAYER_TITLE: Record<LayerId, string> = {
@@ -20,6 +20,7 @@ export const LAYER_TITLE: Record<LayerId, string> = {
 
 const NARROW = 760;
 const WHEEL_QUIET_MS = 180;
+const NUDGE_PX = 8;
 
 interface Props {
   at: LayerId;
@@ -166,36 +167,75 @@ export function Strata({ at, now, previews, onTravel, header, renderPanel }: Pro
   }, [goal]);
 
   // One wheel gesture moves one layer. A trackpad keeps sending events after
-  // the fingers lift, so a gesture only ends once the events stop. A gesture
-  // that starts over text with room to scroll belongs to that text throughout.
+  // the fingers lift, so a gesture only ends once the events stop, and it has
+  // to outlive the travel it starts or its tail would set off another one.
+  //
+  // Text with room to scroll gets the whole gesture. When it runs out it gives
+  // slightly, and the next push the same way is held too, because that push is
+  // usually someone checking whether there is more. The one after it travels.
+  const wheel = useRef({
+    last: -Infinity,
+    pushed: 0,
+    reading: false,
+    spent: false,
+    nudged: false,
+    held: 0,
+  });
   useEffect(() => {
     const root = scene.current;
     if (!root) return;
-    let last = -Infinity;
-    let travelled = 0;
-    let spent = false;
     const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || document.querySelector('[role="dialog"]')) return;
+      const way = Math.sign(e.deltaY);
+      if (!way || e.ctrlKey || document.querySelector('[role="dialog"]')) return;
       if (document.documentElement.scrollHeight > window.innerHeight + 1) return;
-      if (e.timeStamp - last > WHEEL_QUIET_MS) {
-        const text = (e.target as Element).closest<HTMLElement>("[data-scroll]");
-        const room =
-          text &&
-          (e.deltaY > 0 ? text.scrollHeight - text.clientHeight - text.scrollTop : text.scrollTop);
-        spent = !!room && room > 1;
-        travelled = 0;
+      const gesture = wheel.current;
+      const text = root.querySelector<HTMLElement>(`[data-part="panel-${goal}"] [data-scroll]`);
+      const below = text ? text.scrollHeight - text.clientHeight - text.scrollTop : 0;
+      const room = way > 0 ? below : (text?.scrollTop ?? 0);
+      if (e.timeStamp - gesture.last > WHEEL_QUIET_MS) {
+        gesture.reading = room > 1;
+        gesture.spent = false;
+        gesture.nudged = false;
+        gesture.pushed = 0;
       }
-      last = e.timeStamp;
-      if (spent) return;
-      travelled += e.deltaY;
-      if (Math.abs(travelled) < 30) return;
-      spent = true;
-      const next = goal + Math.sign(travelled);
+      gesture.last = e.timeStamp;
+      if (gesture.spent) return;
+
+      const nudge = () => {
+        if (gesture.nudged) return;
+        gesture.nudged = true;
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+        text?.animate?.([{}, { transform: `translateY(${-way * NUDGE_PX}px)` }, {}], {
+          duration: 380,
+          easing: "ease-out",
+        });
+      };
+
+      if (gesture.reading) {
+        gesture.held = way;
+        if (room <= 1) nudge();
+        else if (!text?.contains(e.target as Node)) text?.scrollBy(0, e.deltaY);
+        return;
+      }
+      gesture.pushed += e.deltaY;
+      if (Math.abs(gesture.pushed) < 30) return;
+      gesture.spent = true;
+      const held = gesture.held === way;
+      gesture.held = 0;
+      if (held) {
+        nudge();
+        return;
+      }
+      const next = goal + way;
       if (next >= 0 && next <= CORE) onTravel(LAYERS[next]);
     };
     root.addEventListener("wheel", onWheel, { passive: true });
     return () => root.removeEventListener("wheel", onWheel);
   }, [goal, onTravel]);
+
+  useEffect(() => {
+    wheel.current.held = 0;
+  }, [goal]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -219,13 +259,13 @@ export function Strata({ at, now, previews, onTravel, header, renderPanel }: Pro
             <stop data-part="sky-bottom" offset="1" />
           </linearGradient>
           <radialGradient id="strata-core">
-            <stop offset="0" stopColor="#fff6cf" />
-            <stop offset="0.62" stopColor="#ffd163" />
-            <stop offset="1" stopColor="#ffb52e" />
+            <stop offset="0" stopColor="#faeccb" />
+            <stop offset="0.62" stopColor="#f2c675" />
+            <stop offset="1" stopColor={CORE_COLOR} />
           </radialGradient>
           <radialGradient id="strata-glow">
-            <stop data-part="glow-edge" stopColor="#ffb52e" />
-            <stop offset="1" stopColor="#ffb52e" stopOpacity="0" />
+            <stop data-part="glow-edge" stopColor={CORE_COLOR} />
+            <stop offset="1" stopColor={CORE_COLOR} stopOpacity="0" />
           </radialGradient>
           {LAYERS.map((id, i) => (
             <path key={id} id={`strata-arc-${i}`} data-part={`arc-${i}`} />
@@ -291,7 +331,7 @@ export function Strata({ at, now, previews, onTravel, header, renderPanel }: Pro
 
       {goal > 0 && (
         <button type="button" className="strata__up" onClick={() => onTravel("day")}>
-          Back to the surface
+          Back to today
         </button>
       )}
     </main>

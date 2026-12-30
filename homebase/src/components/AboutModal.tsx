@@ -48,8 +48,8 @@ export function AboutModal({ onClose }: { onClose: () => void }) {
       >
         <h2 id="about-title">A journal structured by time</h2>
         <p>
-          Today is the surface. Underneath it are your week, your month and your year, then your
-          goals, with your values at the core. Click a layer to go down to it.
+          Today is on the outside. Inside it are your week, your month and your year, then your
+          goals, with your values at the center. Click a layer or scroll to move between them.
         </p>
         <p>
           Everything you write is a markdown file in a folder you chose. There is no server and no

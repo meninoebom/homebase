@@ -270,13 +270,45 @@ body {
   width: 100%;
   min-height: 0;
   margin-top: 14px;
-  padding: 0 4px 28px;
+  padding: 0 4px 12px;
   overflow-y: auto;
+  overscroll-behavior: none;
   scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
-  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(
+    transparent,
+    #000 var(--fade-top) calc(100% - var(--fade-bottom)),
+    transparent
+  );
+  animation:
+    strata-fade-top linear both,
+    strata-fade-bottom linear both;
+  animation-timeline: scroll(self);
+  animation-range:
+    0 48px,
+    calc(100% - 72px) 100%;
   -webkit-user-select: text;
   user-select: text;
+}
+/* Text fades out at an edge only while there is more past it. */
+@property --fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes strata-fade-top {
+  to {
+    --fade-top: 40px;
+  }
+}
+@keyframes strata-fade-bottom {
+  from {
+    --fade-bottom: 72px;
+  }
 }
 .strata__body > div {
   width: fit-content;
@@ -443,7 +475,7 @@ body {
 }
 .strata__sheet:focus-visible,
 .strata__up:focus-visible {
-  outline: 3px solid #ffb52e !important;
+  outline: 3px solid #efa93d !important;
 }
 ::selection {
   background: rgba(193, 138, 42, 0.32);
