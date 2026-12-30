@@ -5,7 +5,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { AboutModal, isFirstVisit, rememberVisit } from "../components/AboutModal";
 import { AiNote } from "../components/AiNote";
-import { FeedbackLink, FeedbackModal } from "../components/FeedbackModal";
+import { FeedbackLink } from "../components/FeedbackLink";
 import { HorizonPanel } from "../components/HorizonPanel";
 import { InstallLink } from "../components/InstallLink";
 import { Strata } from "../components/Strata";
@@ -32,7 +32,6 @@ function Home() {
   const navigate = useNavigate();
   const now = useNow();
   const [aboutOpen, setAboutOpen] = useState(isFirstVisit);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const rows = useStrategyStore((s) => s.rows);
   const prefetchRow = useStrategyStore((s) => s.prefetchRow);
   const loadToday = useRitualStore((s) => s.loadToday);
@@ -81,7 +80,7 @@ function Home() {
               <button type="button" onClick={() => navigate({ to: "/integrations" })}>
                 Use with AI
               </button>
-              <FeedbackLink onOpen={() => setFeedbackOpen(true)} />
+              <FeedbackLink />
               <InstallLink />
             </div>
             {at === "day" && hasDirection && (
@@ -105,7 +104,6 @@ function Home() {
         }
       />
       {aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}
-      <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </div>
   );
 }

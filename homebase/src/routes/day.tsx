@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { ConflictNotice } from "../components/ConflictNotice";
 import { DayLoadError } from "../components/DayLoadError";
-import { FeedbackLink, FeedbackModal } from "../components/FeedbackModal";
+import { FeedbackLink } from "../components/FeedbackLink";
 import { FolderAccessError } from "../components/FolderAccessError";
 import { PromptSlot } from "../components/PromptSlot";
 import { SheetPage } from "../components/Room";
@@ -47,7 +47,6 @@ function DayPage() {
   const settle = () => {
     arriving.current = undefined;
   };
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const loadToday = useRitualStore((s) => s.loadToday);
   const setDraft = useRitualStore((s) => s.setDraft);
   const saveNow = useRitualStore((s) => s.saveNow);
@@ -126,7 +125,7 @@ function DayPage() {
           <button type="button" onClick={() => navigate({ to: "/settings" })}>
             Customize
           </button>
-          <FeedbackLink onOpen={() => setFeedbackOpen(true)} />
+          <FeedbackLink />
         </>
       }
     >
@@ -165,7 +164,6 @@ function DayPage() {
           {status}
         </p>
       )}
-      <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </SheetPage>
   );
 }

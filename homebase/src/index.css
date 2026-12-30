@@ -200,14 +200,18 @@ body {
   gap: 4px 22px;
   pointer-events: auto;
 }
-.strata__links button {
+.strata__links a {
+  display: inline-flex;
+  align-items: center;
+}
+.strata__links :is(button, a) {
   min-height: 32px;
   cursor: pointer;
   font-size: var(--text-label);
   font-weight: 600;
   white-space: nowrap;
 }
-.strata__links button:hover {
+.strata__links :is(button, a):hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -1315,13 +1319,17 @@ button .calendar__number,
   display: flex;
   gap: 20px;
 }
-.layer-page__bar button {
+.layer-page__bar a {
+  display: inline-flex;
+  align-items: center;
+}
+.layer-page__bar :is(button, a) {
   min-height: 40px;
   cursor: pointer;
   font-size: var(--text-label);
   font-weight: 600;
 }
-.layer-page__bar button:hover {
+.layer-page__bar :is(button, a):hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -1427,7 +1435,7 @@ button .calendar__number,
   outline-offset: 3px;
   border-radius: 2px;
 }
-:where(.strata, .layer-page__bar button):focus-visible,
+:where(.strata, .layer-page__bar :is(button, a)):focus-visible,
 .strata :where(button, a):focus-visible {
   outline-color: currentColor;
 }
