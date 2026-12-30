@@ -71,11 +71,12 @@ The fix when you catch it: branch off the latest `origin/main`, cherry-pick the 
 
 ### The home page is a cut through a sphere, and up means today
 
-`/` (`homebase/src/components/Strata.tsx`) puts today on the surface and life values at the core. An earlier sketch had it the other way up and read as today being buried: on a screen, lower means underneath. Keep that direction.
+`/` (`homebase/src/components/Strata.tsx`) puts today on the outside and life values at the core. An earlier sketch had it the other way up and read as today being buried: on a screen, lower means underneath. Keep that direction.
 
 - **Color carries the time of day, and nothing else does.** `homebase/src/lib/daylight.ts` holds the whole palette. Trees, a house, a sun and stars were tried and taken out on purpose. The core is the one color that never changes.
 - **Text color is computed, never chosen.** `textOn()` picks black or white for each layer, and `daylight.test.ts` checks 4.5:1 every ten minutes around the clock, including where the core glows through the goals layer. Components inside a layer inherit it because `.strata__panel` points the `--ink-*` and `--accent-*` tokens at `currentColor`; a hardcoded color in there will vanish at some hour.
 - **`draw()` owns the moving attributes.** Travel changes about sixty attributes a frame, so it writes to the DOM through `data-part` lookups and React renders only the contents. Don't also set those attributes in JSX, or a render mid-travel will fight the animation.
+- **A wheel gesture must outlive the travel it starts.** A trackpad sends events for about a second after the fingers lift. The gesture's state is in a ref because it was once local to the effect, which re-runs when the layer changes, so the tail of one flick counted as new flicks and ran from today to the core. Test scroll changes with a decaying run of events, not one event.
 - **The layer is in the URL** (`/?at=week`), so Back climbs out and the editor returns you to your layer.
 
 Writing surfaces (`/day`, and the sheet on `/horizon/$id`) stay white with Inter Tight at 18px body. Italic is reserved for markdown the user typed.

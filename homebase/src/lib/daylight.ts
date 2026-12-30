@@ -13,19 +13,19 @@ export interface Daylight {
   dark: number;
 }
 
-const CORE = "#ffb52e";
-const NIGHT = ["#0a1038", "#2b3c8c", "#2a4a86", "#23396f", "#1f2c5c", "#251f50", "#4d1b4c"];
+export const CORE_COLOR = "#efa93d";
+const NIGHT = ["#0b1030", "#2b3869", "#2c4773", "#243864", "#1f2a53", "#241f49", "#482044"];
 
 // hour, then sky top, sky bottom, today, week, month, year, life goals
 const KEYFRAMES: readonly (readonly [number, readonly string[]])[] = [
   [0, NIGHT],
   [4.6, NIGHT],
-  [6.3, ["#ef8f7e", "#fdd9ac", "#c98193", "#93628f", "#64508a", "#4d3c78", "#7f2f63"]],
-  [9, ["#7cc7ea", "#e3f4ee", "#6dbb8d", "#237a72", "#2c6c90", "#4c4a90", "#923a76"]],
-  [13, ["#2f9be6", "#c0e7fa", "#54b05a", "#1f7564", "#275f80", "#473f82", "#8c2f6b"]],
-  [17, ["#5aa6dc", "#fbe0a8", "#8aa84a", "#44735a", "#3a5a76", "#4d3b78", "#8c2d62"]],
-  [18.8, ["#ee5a36", "#ffc65c", "#c04f45", "#8e3459", "#632c66", "#47265f", "#7d2355"]],
-  [20.6, ["#33285f", "#c4586a", "#5a3468", "#43295f", "#332354", "#30204f", "#5f1e4d"]],
+  [6.3, ["#dc9486", "#f3d9b9", "#b98492", "#876384", "#5e5080", "#493c6e", "#723259"]],
+  [9, ["#90c0d5", "#e7efe8", "#82b098", "#2f7069", "#325f7b", "#4a487d", "#82416c"]],
+  [13, ["#569fd2", "#cee5ee", "#6ea475", "#2d6a60", "#305972", "#443f71", "#7c3860"]],
+  [17, ["#78a6c3", "#f0ddb5", "#98a16e", "#4c6c5e", "#3e566b", "#4a3d6b", "#7c365a"]],
+  [18.8, ["#dd674a", "#f2c375", "#b05649", "#7e3b54", "#59315d", "#412957", "#6f2a4e"]],
+  [20.6, ["#32294f", "#ad606d", "#533760", "#3f2b53", "#31254b", "#2d214a", "#562145"]],
   [22, NIGHT],
   [24, NIGHT],
 ];
@@ -61,7 +61,7 @@ export function daylightAt(hour: number): Daylight {
   return {
     skyTop,
     skyBottom,
-    layers: [...layers, parse(CORE)],
+    layers: [...layers, parse(CORE_COLOR)],
     dark: Math.min(1, Math.max(0, dark)),
   };
 }
