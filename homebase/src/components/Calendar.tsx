@@ -3,7 +3,7 @@
 
 import { parseISO } from "date-fns";
 import { useRef, useState, type CSSProperties } from "react";
-import { css, daylightAt, hourOf, skyBand, textOn } from "../lib/daylight";
+import { css, daylightAt, textOn } from "../lib/daylight";
 import {
   firstLine,
   monthRows,
@@ -16,6 +16,7 @@ import {
 import { localDateISO } from "../lib/log";
 import { readingLines } from "../lib/markdown-preview";
 import { PeriodKey } from "../lib/period-key";
+import { skyBar } from "./Room";
 
 interface Props {
   journal: Journal;
@@ -77,17 +78,9 @@ export function Calendar(props: Props) {
       reader.current?.scrollIntoView({ block: "start" });
   };
 
-  const [top, bottom] = skyBand(hourOf(now));
-
   return (
     <main className="calendar">
-      <header
-        className="calendar__bar"
-        style={{
-          background: `linear-gradient(${css(top)}, ${css(bottom)})`,
-          color: css(textOn(top)),
-        }}
-      >
+      <header className="calendar__bar" style={skyBar(now)}>
         <button type="button" className="calendar__home" onClick={onHome}>
           <span aria-hidden="true">←</span> Homebase
         </button>
