@@ -13,9 +13,10 @@ interface PromptSlotProps {
   config: PromptSlotConfig;
   initialDraft: string;
   onDraft: (body: string) => void;
+  autoFocus?: boolean;
 }
 
-export function PromptSlot({ config, initialDraft, onDraft }: PromptSlotProps) {
+export function PromptSlot({ config, initialDraft, onDraft, autoFocus }: PromptSlotProps) {
   return (
     <div>
       {config.hints && config.hints.length > 0 && (
@@ -37,6 +38,7 @@ export function PromptSlot({ config, initialDraft, onDraft }: PromptSlotProps) {
         initialContent={initialDraft}
         onChange={onDraft}
         placeholderText={config.prompt}
+        autoFocus={autoFocus}
       />
     </div>
   );

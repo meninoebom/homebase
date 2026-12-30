@@ -12,7 +12,7 @@
 // index.css for the broader two-rooms rationale.
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ConflictNotice } from "../components/ConflictNotice";
 import { DayLoadError } from "../components/DayLoadError";
@@ -29,6 +29,8 @@ import { gatherResurfacing, type Resurfaced } from "../lib/reflect/resurface";
 const DAY_SANS = "var(--font-sans)";
 
 export const Route = createFileRoute("/day")({
+  validateSearch: ({ section }: Record<string, unknown>): { section?: string } =>
+    typeof section === "string" ? { section } : {},
   component: DayPage,
 });
 
@@ -43,7 +45,15 @@ export function saveFooterText(saving: boolean, saveError: boolean, savedLabel: 
 }
 
 function DayPage() {
+  const { section } = Route.useSearch();
   const navigate = useNavigate();
+  // The section that was opened from the home page takes the cursor when its
+  // editor mounts, and again if loading today's file replaces that editor.
+  // Once the person does anything, a replaced editor must not pull it back.
+  const arriving = useRef(section);
+  const settle = () => {
+    arriving.current = undefined;
+  };
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const loadToday = useRitualStore((s) => s.loadToday);
   const setDraft = useRitualStore((s) => s.setDraft);
@@ -112,7 +122,12 @@ function DayPage() {
     : "";
 
   return (
-    <main className="min-h-screen bg-white" style={{ fontFamily: DAY_SANS }}>
+    <main
+      className="min-h-screen bg-white"
+      style={{ fontFamily: DAY_SANS }}
+      onPointerDownCapture={settle}
+      onKeyDownCapture={settle}
+    >
       <div className="mx-auto max-w-[780px] px-8 pt-8 pb-12">
         <div className="mb-6 flex items-center justify-between">
           <button
@@ -176,6 +191,7 @@ function DayPage() {
                 slot={slot}
                 initialDraft={drafts[slot.id] ?? ""}
                 onDraft={(body) => setDraft(slot.id, body)}
+                autoFocus={arriving.current === slot.id}
               />
             </section>
           ))}
@@ -241,17 +257,17 @@ export function EmptyState({ onCustomize }: { onCustomize: () => void }) {
 
 function SlotRenderer({
   slot,
-  initialDraft,
-  onDraft,
+  ...rest
 }: {
   slot: SlotConfig;
   initialDraft: string;
   onDraft: (body: string) => void;
+  autoFocus: boolean;
 }) {
   if (slot.kind === "prompt") {
-    return <PromptSlot config={slot} initialDraft={initialDraft} onDraft={onDraft} />;
+    return <PromptSlot config={slot} {...rest} />;
   }
-  return <WorkspaceSlot config={slot} initialDraft={initialDraft} onDraft={onDraft} />;
+  return <WorkspaceSlot config={slot} {...rest} />;
 }
 
 function BriefingPanel({ config }: { config: HomebaseConfig }) {

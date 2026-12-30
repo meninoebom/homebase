@@ -81,7 +81,10 @@ function Home() {
         }
         renderPanel={(id) =>
           id === "day" ? (
-            <TodayPanel now={now} onOpen={() => navigate({ to: "/day" })} />
+            <TodayPanel
+              now={now}
+              onOpen={(section) => navigate({ to: "/day", search: { section } })}
+            />
           ) : (
             <HorizonPanel
               horizon={id}
