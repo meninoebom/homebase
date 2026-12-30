@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
-import { AI_PRIMER } from "./primer";
+import { AI_PRIMER } from "./src/lib/reflect/primer";
 
 const readSkill = (name: string) => readFileSync(`../skill/${name}/SKILL.md`, "utf8");
 
