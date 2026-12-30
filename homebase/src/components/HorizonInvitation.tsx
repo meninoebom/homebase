@@ -1,58 +1,52 @@
-// Empty state above the editor for a horizon with no content and nothing to
-// carry over. The parent stops rendering it on the first keystroke.
+// Empty state for a horizon with no content and nothing to carry over: a
+// question to answer, why the page is worth filling, and one example. On the
+// editor, the parent stops rendering it on the first keystroke.
 
 import type { Horizon } from "../lib/period-key";
 
-interface Props {
-  horizon: Horizon;
+interface Invitation {
+  question: string;
+  why: string;
+  example: string;
 }
 
-const PERIOD_NOUN: Record<"year" | "month" | "week", string> = {
-  year: "year",
-  month: "month",
-  week: "week",
+const INVITATIONS: Record<Horizon, Invitation> = {
+  week: {
+    question: "What matters most this week?",
+    why: "A line or two is enough. Next week opens with what you write here, to keep or change.",
+    example: "Rest is the work this week. Long walk, no phone.",
+  },
+  month: {
+    question: "What would make this a good month?",
+    why: "It gives your weeks something to aim at. Next month opens with what you write here.",
+    example: "Fewer evenings out. Clear the workbench and finish the letter to Dad.",
+  },
+  year: {
+    question: "What is this year about?",
+    why: "One sentence can steer twelve months. Next year opens with what you write here.",
+    example: "The year of finishing. Fewer starts, more endings.",
+  },
+  "life-goals": {
+    question: "What do you want to be really good at?",
+    why: "List a few things worth years of your time. This page stays until you change it.",
+    example: "Play piano well enough to accompany friends.",
+  },
+  "life-values": {
+    question: "How do you want to live?",
+    why: "Write what you’ll always stand for. This page stays until you change it.",
+    example: "Pay attention. Tell the truth early, while it is still small.",
+  },
 };
 
-export function HorizonInvitation({ horizon }: Props) {
-  if (horizon === "life-values") {
-    return <Block>How do you want to live? Begin anywhere.</Block>;
-  }
-  if (horizon === "life-goals") {
-    return <Block>What are you aiming at? List the things that pull you forward.</Block>;
-  }
-  // Time-bound (year, month, week) with no carry-over candidate.
-  const noun = PERIOD_NOUN[horizon];
+export function HorizonInvitation({ horizon }: { horizon: Horizon }) {
+  const { question, why, example } = INVITATIONS[horizon];
   return (
-    <Block>
-      No previous {noun} to carry from. Write what this {noun} is for, in a paragraph or a few
-      bullets, or come back later. Press <Key>⌘</Key>
-      <Key>↩</Key> to save.
-    </Block>
-  );
-}
-
-function Block({ children }: { children: React.ReactNode }) {
-  return (
-    <p
-      className="horizon-invitation mb-3 font-sans text-body leading-[1.5]"
-      style={{ color: "var(--ink-3)" }}
-    >
-      {children}
-    </p>
-  );
-}
-
-function Key({ children }: { children: React.ReactNode }) {
-  return (
-    <span
-      className="mx-[3px] inline-block px-[7px] py-[2px] font-sans text-small"
-      style={{
-        color: "var(--ink-3)",
-        border: "1px solid var(--hairline-2, #D9D2C0)",
-        borderRadius: "3px",
-      }}
-    >
-      {children}
-    </span>
+    <div className="invitation">
+      <p className="invitation__question">{question}</p>
+      <p>{why}</p>
+      <p>
+        <strong>For example:</strong> “{example}”
+      </p>
+    </div>
   );
 }

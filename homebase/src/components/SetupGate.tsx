@@ -25,7 +25,11 @@ import {
   requestHomebaseFolderPermission,
   savedHomebaseFolderName,
 } from "../lib/fs";
+import { useNow } from "../hooks/useNow";
+import { css, daylightAt, hourOf, textOn } from "../lib/daylight";
+import { LAYERS, type LayerId } from "../lib/strata";
 import { Doorway } from "./Room";
+import { LAYER_TITLE } from "./Strata";
 
 // The static marketing page in public/welcome/. It is the only surface a
 // stranger can read before granting filesystem access, so every dead end in
@@ -122,23 +126,17 @@ export function SetupGate({ children }: { children: React.ReactNode }) {
 
       {state.kind === "first-run" && (
         <>
-          <h1>Welcome to Homebase.</h1>
+          <WhatHomebaseIs />
           <p>
-            Homebase stores everything you write as plain text files in a folder on your computer.
-            You pick the folder; Homebase never moves it, and you can back it up like any other
-            folder.
-          </p>
-          <p>
-            Choose any folder you like. A <code>Homebase</code> folder in your home directory (
-            <code>~/Homebase</code>) works well. Keeping it out of <code>Documents</code> and{" "}
-            <code>Desktop</code> avoids iCloud making sync-conflict copies of files you edit often.
-            You only need to do this once.
+            <strong>To start, choose a folder.</strong> Everything you write is saved there as plain
+            text files. There is no account, and nothing is uploaded. A new folder named{" "}
+            <code>Homebase</code> in your home folder works well.
           </p>
           <button type="button" onClick={chooseFolder} className="action">
             Choose folder
           </button>
           <a href={WELCOME_URL} className="doorway__link">
-            What is Homebase?
+            See a full example
           </a>
         </>
       )}
@@ -226,15 +224,42 @@ export function MissingFolder({ name, onChoose }: { name: string | null; onChoos
   );
 }
 
+/** What a stranger needs before being asked for anything. */
+function WhatHomebaseIs() {
+  const layers = daylightAt(hourOf(useNow())).layers;
+  return (
+    <>
+      <h1>Homebase is a journal structured by time.</h1>
+      <p>
+        Write a little about today, with your plans, goals and values close by. One person&rsquo;s
+        might say:
+      </p>
+      <dl className="doorway__example">
+        {EXAMPLE.map(({ layer, text }) => {
+          const color = layers[LAYERS.indexOf(layer)];
+          return (
+            <div key={layer} style={{ background: css(color), color: css(textOn(color)) }}>
+              <dt>{LAYER_TITLE[layer]}</dt>
+              <dd>{text}</dd>
+            </div>
+          );
+        })}
+      </dl>
+    </>
+  );
+}
+
+const EXAMPLE: { layer: LayerId; text: string }[] = [
+  { layer: "day", text: "Walked to the reservoir. Nobody there." },
+  { layer: "week", text: "Rest is the work this week." },
+  { layer: "life-values", text: "Pay attention. Tell the truth early." },
+];
+
 /**
- * The wrong-browser dead end, which around seven in ten arrivals will hit
- * (the File System Access API is Chromium-desktop only). Exported for tests.
- *
- * Two rules for this screen. First, tell the truth: Safari and Firefox have
- * formally declined to implement the API rather than merely not shipped it
- * yet, so "not yet" was a promise the platform is not going to keep. Second,
- * always leave a way forward — a link to what Homebase actually is, and, on a
- * phone, a way to carry the link to a machine that can run it.
+ * Shown where the File System Access API is missing: phones, Safari, Firefox.
+ * Most people who are sent the link land here, so it says what Homebase is
+ * before how to open it. Safari and Firefox have declined to implement the
+ * API, so the copy must not say "not yet". Exported for tests.
  */
 export function UnsupportedBrowser({ mobile }: { mobile: boolean }) {
   const [copied, setCopied] = useState(false);
@@ -253,29 +278,28 @@ export function UnsupportedBrowser({ mobile }: { mobile: boolean }) {
 
   return (
     <>
-      <h1>{mobile ? "Homebase needs a desktop." : "Homebase needs a Chromium browser."}</h1>
+      <WhatHomebaseIs />
       {mobile ? (
         <p>
-          Homebase writes markdown files straight into a folder on your computer. No phone or tablet
-          browser can do that, including Chrome on Android, so there is nothing to switch to here.
-          On a desktop, open <code>homebase.you</code> in Chrome, Edge, Brave, or Arc.
+          <strong>To use it, open homebase.you on a computer</strong> in Chrome, Edge, Brave or Arc.
+          It saves your writing to a folder there, which no phone or tablet browser can do.
         </p>
       ) : (
         <p>
-          Homebase writes markdown files straight into a folder on your computer. That takes the
-          File System Access API, which Chrome, Edge, Brave, Arc, and Opera support. Safari and
-          Firefox have both declined to implement it, so this is not a gap that closes on its own.
+          <strong>To use it, open homebase.you in Chrome, Edge, Brave, Arc or Opera.</strong> It
+          saves your writing to a folder on your computer, which Safari and Firefox have chosen not
+          to support.
         </p>
       )}
       <div className="doorway__actions">
-        <a href={WELCOME_URL} className="action">
-          See what Homebase is
-        </a>
-        {mobile && canCopy && (
-          <button type="button" onClick={copyLink} className="action action--quiet">
-            {copied ? "Copied ✓" : "Copy link for later"}
+        {canCopy && (
+          <button type="button" onClick={copyLink} className="action">
+            {copied ? "Copied" : "Copy link"}
           </button>
         )}
+        <a href={WELCOME_URL} className="action action--quiet">
+          See a full example
+        </a>
       </div>
     </>
   );
