@@ -1,9 +1,10 @@
 // A page off the home page: a strip of the current sky with the way back and
 // the title, then plain cards. The colors come from lib/daylight.ts.
 
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { useNow } from "../hooks/useNow";
 import { css, daylightAt, hourOf, skyBand, textOn } from "../lib/daylight";
+import { LAYERS, type LayerId } from "../lib/strata";
 
 export function skyBar(now: Date): CSSProperties {
   const [top, bottom] = skyBand(hourOf(now));
@@ -32,6 +33,29 @@ export function Room({ title, intro, onHome, children }: RoomProps) {
         <p>{intro}</p>
       </header>
       {children}
+    </main>
+  );
+}
+
+interface SheetPageProps extends HTMLAttributes<HTMLElement> {
+  layer: LayerId;
+  onHome: () => void;
+  actions?: ReactNode;
+  children: ReactNode;
+}
+
+/** A page you write on: a white sheet on the color of the layer it belongs to. */
+export function SheetPage({ layer, onHome, actions, children, ...rest }: SheetPageProps) {
+  const color = daylightAt(hourOf(useNow())).layers[LAYERS.indexOf(layer)];
+  return (
+    <main {...rest} className="strategy-scope layer-page" style={{ background: css(color) }}>
+      <div className="layer-page__bar" style={{ color: css(textOn(color)) }}>
+        <button type="button" onClick={onHome}>
+          <span aria-hidden="true">←</span> Homebase
+        </button>
+        {actions && <div>{actions}</div>}
+      </div>
+      <div className="layer-page__sheet">{children}</div>
     </main>
   );
 }

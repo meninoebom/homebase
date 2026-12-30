@@ -60,18 +60,7 @@ export function InstallLink() {
   if (!install) return null;
 
   return (
-    <button
-      type="button"
-      onClick={install}
-      className="cursor-pointer border-0 bg-transparent p-0 transition-colors hover:text-[var(--ink-1)]"
-      style={{
-        fontFamily: "var(--font-sans)",
-        fontSize: "14px",
-        fontWeight: 600,
-        letterSpacing: "-0.01em",
-        color: "var(--ink-3)",
-      }}
-    >
+    <button type="button" onClick={install}>
       Install
     </button>
   );

@@ -47,7 +47,7 @@ function BarMark({ current, total, unit }: { current: number; total: number; uni
         className="whitespace-nowrap"
         style={{
           fontFamily: "var(--font-sans)",
-          fontSize: "16px",
+          fontSize: "var(--text-label)",
           color: "var(--ink-3)",
         }}
       >
@@ -67,7 +67,7 @@ function BarMark({ current, total, unit }: { current: number; total: number; uni
         className="whitespace-nowrap"
         style={{
           fontFamily: "var(--font-sans)",
-          fontSize: "16px",
+          fontSize: "var(--text-label)",
           color: "var(--ink-3)",
         }}
       >
@@ -92,11 +92,10 @@ function WeekMark({ todayIndex }: { todayIndex: number }) {
         return (
           <div
             key={i}
-            className="flex-1 text-center font-sans text-[13px] font-medium uppercase"
+            className="flex-1 text-center font-sans text-small"
             style={{
               borderTop: `2px solid ${borderColor}`,
               color,
-              letterSpacing: "0.18em",
               padding: "8px 0 10px",
             }}
           >

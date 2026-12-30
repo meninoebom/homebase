@@ -20,7 +20,7 @@ export function HorizonLoadError({ onRetry }: { onRetry?: () => void }) {
     >
       <p
         className="font-sans"
-        style={{ fontSize: "15px", lineHeight: 1.55, color: "var(--ink-1)" }}
+        style={{ fontSize: "var(--text-label)", lineHeight: 1.55, color: "var(--ink-1)" }}
       >
         This file couldn’t be opened. Its content may still be on disk — don’t edit here until it
         loads, or you risk overwriting it. Check that the folder is still connected (Customize →
@@ -33,8 +33,8 @@ export function HorizonLoadError({ onRetry }: { onRetry?: () => void }) {
           className="mt-3 cursor-pointer border-0 bg-transparent p-0 py-1"
           style={{
             fontFamily: "var(--font-sans)",
-            fontSize: "15px",
-            fontWeight: 700,
+            fontSize: "var(--text-label)",
+            fontWeight: 600,
             color: "var(--accent-1)",
           }}
         >

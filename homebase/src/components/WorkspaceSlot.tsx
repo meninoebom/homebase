@@ -93,7 +93,7 @@ export function WorkspaceSlot({ config, initialDraft, onDraft, autoFocus }: Work
 
   if (loadError) {
     return (
-      <p className="font-mono text-[13px] text-[#B91C1C]">
+      <p className="font-mono text-small text-[#B91C1C]">
         {config.id}: couldn't load state — {loadError}
       </p>
     );
@@ -102,10 +102,10 @@ export function WorkspaceSlot({ config, initialDraft, onDraft, autoFocus }: Work
   const stateLabel = config.stateLabel ?? "Editable and persistent";
 
   return (
-    <div className="space-y-5">
+    <div className="mt-1 space-y-5">
       <p
         data-testid="workspace-gloss"
-        className="font-sans text-[13px] text-[#6B7280]"
+        className="font-sans text-label text-[#5c626b]"
         style={{ lineHeight: 1.5 }}
       >
         A workspace is a persistent notes area that stays with you day to day — use it for running
@@ -113,10 +113,10 @@ export function WorkspaceSlot({ config, initialDraft, onDraft, autoFocus }: Work
       </p>
       <div>
         <div className="mb-1 flex items-baseline justify-between">
-          <p className="font-sans text-[13px] text-[#6B7280]">{stateLabel}</p>
-          {persistentDirty && <span className="font-sans text-[13px] text-[#6B7280]">saving…</span>}
+          <p className="font-sans text-label text-[#5c626b]">{stateLabel}</p>
+          {persistentDirty && <span className="font-sans text-label text-[#5c626b]">saving…</span>}
           {saveError && (
-            <span className="font-mono text-[13px] text-[#B91C1C]">save failed: {saveError}</span>
+            <span className="font-mono text-small text-[#B91C1C]">save failed: {saveError}</span>
           )}
         </div>
         {conflictFile && (
@@ -133,13 +133,13 @@ export function WorkspaceSlot({ config, initialDraft, onDraft, autoFocus }: Work
           onBlur={handlePersistentBlur}
           rows={Math.max(4, persistent.split("\n").length + 1)}
           placeholder="Goals, what you're working on, anything that should stay here until you change it."
-          className="w-full resize-none rounded bg-[#F8F8F8] px-3 py-2 font-sans text-[16px] leading-relaxed text-[#374151] placeholder:text-[#6B7280] focus:bg-[#F3F4F6]"
+          className="w-full resize-none rounded-lg bg-[#eef1f3] px-4 py-3 font-sans text-body text-[#16140f] placeholder:text-[#5c626b]"
         />
       </div>
 
       {config.prompt !== undefined && (
         <div>
-          <p className="mb-1 font-sans text-[13px] text-[#6B7280]">Today</p>
+          <p className="mb-1 font-sans text-label text-[#5c626b]">Today</p>
           <RitualEditor
             label={`${config.title}, today`}
             initialContent={initialDraft}

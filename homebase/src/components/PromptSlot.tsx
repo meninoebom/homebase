@@ -20,18 +20,7 @@ export function PromptSlot({ config, initialDraft, onDraft, autoFocus }: PromptS
   return (
     <div>
       {config.hints && config.hints.length > 0 && (
-        <p
-          className="mb-2"
-          style={{
-            fontFamily: "var(--font-sans)",
-            fontSize: "15px",
-            fontWeight: 500,
-            color: "#6B7280",
-            margin: "0 0 8px",
-          }}
-        >
-          {config.hints.join(" · ")}
-        </p>
+        <p className="day__hints">{config.hints.join(" · ")}</p>
       )}
       <RitualEditor
         label={config.title || config.prompt}

@@ -79,7 +79,9 @@ The fix when you catch it: branch off the latest `origin/main`, cherry-pick the 
 - **A wheel gesture must outlive the travel it starts.** A trackpad sends events for about a second after the fingers lift. The gesture's state is in a ref because it was once local to the effect, which re-runs when the layer changes, so the tail of one flick counted as new flicks and ran from today to the core. Test scroll changes with a decaying run of events, not one event.
 - **The layer is in the URL** (`/?at=week`), so Back climbs out and the editor returns you to your layer.
 
-Writing surfaces (`/day`, and the sheet on `/horizon/$id`) stay white with 18px body text. The typeface is one token, `--font-sans` in `homebase/src/index.css`; use it instead of naming a font. Italic is reserved for markdown the user typed.
+Writing surfaces (`/day` and `/horizon/$id`, both on `SheetPage`) are a white sheet with 18px body text, lying on their layer's color. The typeface is one token, `--font-sans` in `homebase/src/index.css`; use it instead of naming a font. It is Hanken Grotesk because its capital I has no crossbars: a journal is full of "I", and the previous face made every one of them stand out.
+
+**Type has six sizes and three weights** (400 to read, 600 for names and controls, 700 for page titles only), the `--text-*` tokens at the top of `index.css` (`text-body`, `text-label` and so on in Tailwind). Don't write a px size; the curved labels in `Strata.tsx` are the one exception, because SVG text on a path is sized per frame. Before this there were twelve sizes, many one pixel apart, and three nearly identical bold weights, so nothing looked more important than anything else. Within one row or group, keep the size the same and separate things by weight and color. Italic is reserved for markdown the user typed.
 
 ### The calendar's colors come from file modified times
 

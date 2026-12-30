@@ -81,7 +81,7 @@ function Home() {
               <button type="button" onClick={() => navigate({ to: "/integrations" })}>
                 Use with AI
               </button>
-              <FeedbackLink variant="strategic" onOpen={() => setFeedbackOpen(true)} />
+              <FeedbackLink onOpen={() => setFeedbackOpen(true)} />
               <InstallLink />
             </div>
             {at === "day" && hasDirection && (
