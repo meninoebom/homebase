@@ -39,7 +39,7 @@ export function FeedbackLink({ onOpen, variant = "day" }: FeedbackLinkProps) {
       style={
         isStrategic
           ? {
-              fontFamily: "var(--font-sans-ui)",
+              fontFamily: "var(--font-sans)",
               fontSize: "14px",
               fontWeight: 600,
               letterSpacing: "-0.01em",
@@ -111,7 +111,7 @@ export function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
           maxWidth: "480px",
           width: "90vw",
           position: "relative",
-          fontFamily: "var(--font-sans-ui, 'Inter Tight', sans-serif)",
+          fontFamily: "var(--font-sans)",
         }}
       >
         {/* Close button */}

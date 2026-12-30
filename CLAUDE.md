@@ -79,7 +79,7 @@ The fix when you catch it: branch off the latest `origin/main`, cherry-pick the 
 - **A wheel gesture must outlive the travel it starts.** A trackpad sends events for about a second after the fingers lift. The gesture's state is in a ref because it was once local to the effect, which re-runs when the layer changes, so the tail of one flick counted as new flicks and ran from today to the core. Test scroll changes with a decaying run of events, not one event.
 - **The layer is in the URL** (`/?at=week`), so Back climbs out and the editor returns you to your layer.
 
-Writing surfaces (`/day`, and the sheet on `/horizon/$id`) stay white with Inter Tight at 18px body. Italic is reserved for markdown the user typed.
+Writing surfaces (`/day`, and the sheet on `/horizon/$id`) stay white with 18px body text. The typeface is one token, `--font-sans` in `homebase/src/index.css`; use it instead of naming a font. Italic is reserved for markdown the user typed.
 
 ### A moved or deleted folder still reports permission "granted"
 

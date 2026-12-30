@@ -5,8 +5,7 @@
 // recovery here is to RECONNECT the folder, not rewrite the config. Rendered by
 // /day on accessError, so loadToday can't hang the page silently (#85).
 
-const DAY_SANS =
-  "'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif";
+const DAY_SANS = "var(--font-sans)";
 
 export function FolderAccessError({ onRetry }: { onRetry: () => void }) {
   return (

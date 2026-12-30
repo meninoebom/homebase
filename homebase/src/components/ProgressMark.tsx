@@ -46,7 +46,7 @@ function BarMark({ current, total, unit }: { current: number; total: number; uni
       <span
         className="whitespace-nowrap"
         style={{
-          fontFamily: "var(--font-numeral)",
+          fontFamily: "var(--font-sans)",
           fontSize: "16px",
           color: "var(--ink-3)",
         }}
@@ -66,7 +66,7 @@ function BarMark({ current, total, unit }: { current: number; total: number; uni
       <span
         className="whitespace-nowrap"
         style={{
-          fontFamily: "var(--font-numeral)",
+          fontFamily: "var(--font-sans)",
           fontSize: "16px",
           color: "var(--ink-3)",
         }}

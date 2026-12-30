@@ -17,13 +17,17 @@ export const CORE_COLOR = "#efa93d";
 const NIGHT = ["#0b1030", "#2b3869", "#2c4773", "#243864", "#1f2a53", "#241f49", "#482044"];
 
 // hour, then sky top, sky bottom, today, week, month, year, life goals
+// Rows sit closer together where the hues change sides, morning and evening:
+// blending straight from rose to green passes through gray.
 const KEYFRAMES: readonly (readonly [number, readonly string[]])[] = [
   [0, NIGHT],
   [4.6, NIGHT],
   [6.3, ["#dc9486", "#f3d9b9", "#b98492", "#876384", "#5e5080", "#493c6e", "#723259"]],
+  [7.6, ["#a9b9cf", "#f6e3c4", "#c3a883", "#537191", "#4c5a80", "#4a4377", "#7a3965"]],
   [9, ["#90c0d5", "#e7efe8", "#82b098", "#2f7069", "#325f7b", "#4a487d", "#82416c"]],
   [13, ["#569fd2", "#cee5ee", "#6ea475", "#2d6a60", "#305972", "#443f71", "#7c3860"]],
   [17, ["#78a6c3", "#f0ddb5", "#98a16e", "#4c6c5e", "#3e566b", "#4a3d6b", "#7c365a"]],
+  [18, ["#d08a99", "#f5cf90", "#bf8c56", "#5f4f7c", "#513b68", "#473264", "#763053"]],
   [18.8, ["#dd674a", "#f2c375", "#b05649", "#7e3b54", "#59315d", "#412957", "#6f2a4e"]],
   [20.6, ["#32294f", "#ad606d", "#533760", "#3f2b53", "#31254b", "#2d214a", "#562145"]],
   [22, NIGHT],

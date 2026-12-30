@@ -17,7 +17,7 @@
   --color-ink-faint: #6b7280;
   --color-hairline: #e5e7eb;
   --font-sans:
-    "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   --ease-ritual: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
@@ -49,8 +49,6 @@ body {
  *
  * Editorial system inspired by The New Criterion: cream paper, a dusty
  * red signature accent, gilt + sage as quiet seconds, warm-gray inks.
- * Type pairs Newsreader (display + body, italic) with Inter Tight (UI
- * chrome) and Cormorant Garamond (numerals).
  *
  * Tokens scoped to .strategy-scope so they don't leak into the morning
  * ritual at /morning, which keeps its white/gray writing-surface
@@ -60,10 +58,8 @@ body {
  * design/colors_and_type.css.
  * ============================================================ */
 .strategy-scope {
-  /* Paper & ink — warm bone, retuned from the "Inter Tight, pushed"
-     exploration. The paper sits a few shades cooler/darker than the
-     prior cream so the marigold and rust accents read as confident
-     color rather than ornamentation on parchment. */
+  /* Paper & ink — warm bone, cool and dark enough that the marigold and rust accents
+     read as confident color. */
   --paper-0: #e5dfd1;
   --paper-1: #ece6da;
   --paper-2: #f2ede0;
@@ -88,20 +84,6 @@ body {
   --accent-3-hover: #556138;
   --accent-3-soft: #c9d2b0;
 
-  /* Typography — Inter Tight, pushed. All four display/text/UI/numeral
-     slots resolve to the same modern grotesque; numerals lean on
-     `font-feature-settings: 'lnum' 1, 'tnum' 1` (set per-element) for
-     the lining-figure look. Newsreader/Cormorant are intentionally
-     dropped — the design brief was "no serif main characters." */
-  --font-serif-display:
-    "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-serif-text:
-    "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-sans-ui:
-    "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-numeral:
-    "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-
   --display-scale: 1;
 
   /*
@@ -123,7 +105,7 @@ body {
 
   background-color: var(--paper-2);
   color: var(--ink-1);
-  font-family: var(--font-serif-text);
+  font-family: var(--font-sans);
 }
 
 /* ----- Save indicator: pulses while saving, settles to accent on save. */
@@ -346,9 +328,17 @@ body {
   letter-spacing: -0.015em;
   color: #57534a;
 }
+.strata__entries {
+  display: flex;
+  flex-flow: column wrap;
+  gap: 12px 24px;
+  min-height: 0;
+  overflow: hidden;
+}
 .strata__entry {
   display: grid;
-  min-height: 0;
+  flex: none;
+  width: 100%;
   font-size: 17px;
   line-height: 1.4;
 }
@@ -358,6 +348,7 @@ body {
   white-space: nowrap;
 }
 .strata__write {
+  flex: none;
   margin-top: auto;
   font-size: 16px;
   font-weight: 700;
@@ -383,6 +374,17 @@ body {
   color: #fff;
   background: #16140f;
   border-radius: 9px;
+}
+@media (max-height: 740px) {
+  .strata__sheet {
+    gap: 8px;
+    min-height: 74px;
+    margin-top: 10px;
+    padding: 12px 20px;
+  }
+  .strata__entry strong {
+    display: none;
+  }
 }
 @media (max-width: 759px) {
   .strata__links {

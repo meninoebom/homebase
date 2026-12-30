@@ -242,10 +242,10 @@ const strategyTheme = EditorView.theme({
   },
   ".cm-scroller": {
     overflow: "visible",
-    fontFamily: "var(--font-serif-text)",
+    fontFamily: "var(--font-sans)",
   },
   ".cm-content": {
-    fontFamily: "var(--font-serif-text)",
+    fontFamily: "var(--font-sans)",
     fontSize: "18px",
     lineHeight: "1.55",
     color: "var(--ink, #1A1614)",
