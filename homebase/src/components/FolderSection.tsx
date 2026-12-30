@@ -30,35 +30,29 @@ interface FolderSectionViewProps {
 export function FolderSectionView({ folderName, busy, error, onChange }: FolderSectionViewProps) {
   const name = folderName ?? "your homebase folder";
   return (
-    <section className="mt-12">
-      <h2 className="mb-3 font-sans text-[15px] font-semibold text-[#374151]">Your folder</h2>
+    <section className="card">
+      <h2>Your folder</h2>
 
-      <p className="font-sans text-[14px] text-[#111]">
-        Saving to <span className="font-mono text-[13px]">{name}/</span>
+      <p>
+        Saving to <code>{name}/</code>
       </p>
-      <p className="mt-2 font-sans text-[14px] leading-relaxed text-[#6B7280]">
+      <p>
         Your browser only tells Homebase the folder&rsquo;s name, never where it lives on disk. To
-        find it, search Finder (or Spotlight) for{" "}
-        <span className="font-mono text-[13px]">{name}</span>. To back it up, copy that folder
-        somewhere safe, or run <span className="font-mono text-[13px]">git init</span> inside it.
+        find it, search Finder (or Spotlight) for <code>{name}</code>. To back it up, copy that
+        folder somewhere safe, or run <code>git init</code> inside it.
       </p>
 
-      <button
-        type="button"
-        onClick={onChange}
-        disabled={busy}
-        className="mt-4 cursor-pointer rounded border border-[#E5E7EB] bg-white px-3 py-1.5 font-sans text-[13px] text-[#374151] hover:bg-[#F3F4F6] disabled:opacity-50"
-      >
+      <button type="button" onClick={onChange} disabled={busy} className="action action--quiet">
         {busy ? "Opening…" : "Change folder…"}
       </button>
       {error && (
-        <p className="mt-2 font-sans text-[14px] leading-relaxed text-[#B91C1C]" role="alert">
+        <p className="problem" role="alert">
           {error}
         </p>
       )}
-      <p className="mt-2 font-sans text-[14px] leading-relaxed text-[#6B7280]">
+      <p>
         Changing the folder points Homebase at a new location and reloads. Existing files
-        aren&rsquo;t moved &mdash; copy them over first if you want to keep them.
+        aren&rsquo;t moved, so copy them over first if you want to keep them.
       </p>
     </section>
   );
@@ -88,7 +82,7 @@ export function FolderSection() {
       // the button silently snap back as if nothing happened.
       if (!(err instanceof Error && err.name === "AbortError")) {
         console.error(err);
-        setError("Couldn’t switch folders — your current folder is unchanged. Please try again.");
+        setError("Couldn’t switch folders. Your current folder is unchanged. Please try again.");
       }
     } finally {
       setBusy(false);

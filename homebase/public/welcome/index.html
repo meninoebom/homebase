@@ -38,673 +38,418 @@
     />
     <meta name="twitter:image" content="https://homebase.you/og.png" />
 
-    <meta name="theme-color" content="#7A2618" />
+    <meta name="theme-color" content="#90c0d5" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
 
     <link rel="stylesheet" href="/fonts/fonts.css" />
     <style>
+      /* Colors are the 9am row of src/lib/daylight.ts, and night for the close. */
       :root {
-        --paper: #f3eadb;
-        --paper-deep: #ece0cd;
-        --ink: #261e16;
-        --ink-soft: #5b4f41;
-        --ink-faint: #6b5e4f;
-        --ghost: rgba(38, 30, 22, 0.085);
-        --line: rgba(38, 30, 22, 0.13);
-        --line-soft: rgba(38, 30, 22, 0.08);
-        --accent: #8b2e1a;
-        --ochre: #755717;
-        --on-accent: #f6eee0;
-        --maxw: 1120px;
-        --pad: 40px;
+        --ink: #16140f;
+        --gutter: max(20px, 6vw);
       }
-
       * {
         box-sizing: border-box;
+        margin: 0;
       }
       html {
         -webkit-font-smoothing: antialiased;
         text-rendering: optimizeLegibility;
       }
       body {
-        margin: 0;
-        background: var(--paper);
         color: var(--ink);
+        background: #eef1f3;
         font-family: "Schibsted Grotesk", system-ui, sans-serif;
-        font-size: 18px;
-        line-height: 1.55;
-        letter-spacing: -0.005em;
+        font-size: 19px;
+        line-height: 1.5;
       }
       ::selection {
-        background: color-mix(in oklab, var(--accent) 22%, transparent);
+        color: #000;
+        background: #fbd994;
       }
       a {
         color: inherit;
-        text-decoration: none;
+        text-underline-offset: 4px;
       }
-      a:focus-visible {
-        outline: 2px solid currentColor;
-        outline-offset: 3px;
+      :focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 4px;
+        border-radius: 4px;
       }
-
-      /* ── type ── */
-      .display {
-        font-weight: 700;
-        letter-spacing: -0.028em;
-        line-height: 1.02;
-        margin: 0;
-        text-wrap: balance;
-      }
-      .lead {
-        color: var(--ink-soft);
-        font-size: 21px;
-        line-height: 1.5;
-        letter-spacing: -0.008em;
-        text-wrap: pretty;
-      }
-      .sect-title {
-        font-weight: 700;
-        letter-spacing: -0.022em;
+      h1,
+      h2,
+      h3 {
+        font-weight: 650;
+        letter-spacing: -0.035em;
         line-height: 1.05;
-        margin: 0;
-        font-size: clamp(30px, 4vw, 46px);
         text-wrap: balance;
       }
-      .body {
-        color: var(--ink-soft);
-        font-size: 18.5px;
-        line-height: 1.6;
-        text-wrap: pretty;
+      h2 {
+        font-size: clamp(36px, 4.6vw, 62px);
       }
-
-      /* ── buttons ── */
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.55em;
-        font: inherit;
-        font-weight: 600;
-        font-size: 17px;
-        letter-spacing: -0.01em;
-        padding: 13px 22px;
-        border-radius: 2px;
-        border: 1px solid transparent;
-        cursor: pointer;
-        white-space: nowrap;
-        transition:
-          transform 0.18s ease,
-          background 0.18s ease,
-          color 0.18s ease,
-          border-color 0.18s ease;
-        text-decoration: none;
-      }
-      .btn .arw {
-        transition: transform 0.2s ease;
-      }
-      .btn:hover .arw {
-        transform: translateX(4px);
-      }
-      .btn-primary {
-        background: var(--accent);
-        color: var(--on-accent);
-      }
-      .btn-primary:hover {
-        background: color-mix(in oklab, var(--accent) 88%, #000);
-      }
-      .btn-ghost {
-        background: transparent;
-        color: var(--ink);
-        border-color: var(--line);
-      }
-      .btn-ghost:hover {
-        border-color: var(--ink);
-      }
-      .btn-light {
-        background: var(--on-accent);
-        color: var(--accent);
-      }
-      .btn-light:hover {
-        background: #fff;
-      }
-
-      /* ── app window ── */
-      .appwin {
-        background: var(--paper);
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        box-shadow:
-          0 1px 0 rgba(255, 255, 255, 0.5) inset,
-          0 18px 50px -28px rgba(38, 30, 22, 0.45);
-        overflow: hidden;
-      }
-      .appwin .topbar {
-        background: var(--accent);
-        color: var(--on-accent);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 18px;
-      }
-      .appwin .topbar .wm {
-        font-weight: 600;
-        font-size: 16px;
-        letter-spacing: -0.01em;
-        white-space: nowrap;
-      }
-      .appwin .topbar .meta {
-        font-size: 13px;
-        font-weight: 500;
-        opacity: 0.82;
-        letter-spacing: 0.01em;
-        white-space: nowrap;
-      }
-      .appwin .body-pad {
-        padding: 8px 20px 14px;
-      }
-
-      .row {
-        padding: 16px 0 15px;
-        border-bottom: 1px solid var(--line-soft);
-      }
-      .row:last-child {
-        border-bottom: 0;
-      }
-      .row .head {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 12px;
-      }
-      .row .lbl {
-        font-weight: 600;
-        letter-spacing: -0.018em;
-        line-height: 1;
-        white-space: nowrap;
-      }
-      .row .tag {
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0.005em;
-        white-space: nowrap;
-      }
-      .tag-persist {
-        color: var(--ochre);
-      }
-      .tag-year {
-        color: var(--ochre);
-      }
-      .tag-carried {
-        color: var(--accent);
-      }
-      .tag-carried b {
-        color: var(--accent);
-        font-weight: 700;
-      }
-      .tag-carried .wk {
-        color: var(--ochre);
-        font-weight: 600;
-      }
-      .row .prompt {
-        color: var(--ink-faint);
-        font-size: 13.5px;
-        margin-top: 9px;
-        letter-spacing: -0.003em;
-      }
-
-      .ghostbar {
-        height: 8px;
-        border-radius: 3px;
-        background: var(--ghost);
-        margin-top: 9px;
-      }
-      .progress {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-top: 12px;
-        font-size: 13px;
-        color: var(--ink-faint);
-        font-style: italic;
-      }
-      .progress .track {
-        flex: 1;
-        height: 2px;
-        background: var(--line);
-        position: relative;
-      }
-      .progress .track > i {
-        position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        width: 44%;
-        background: var(--accent);
-      }
-
-      .row-today .lbl {
-        color: var(--accent);
+      h3 {
         font-size: 26px;
-        font-weight: 700;
-        letter-spacing: -0.03em;
-      }
-      .row-today .arrow {
-        color: var(--accent);
-      }
-      .row-persist .lbl {
-        color: color-mix(in oklab, var(--ink) 62%, var(--paper));
-      }
-      .row-strong .lbl {
-        color: var(--ink);
-      }
-
-      .hr {
-        height: 1px;
-        background: var(--line);
-        border: 0;
-        margin: 0;
-      }
-
-      /* ── layout ── */
-      .wrap {
-        max-width: var(--maxw);
-        margin: 0 auto;
-        padding: 0 var(--pad);
-      }
-
-      /* header */
-      .ed-header {
-        position: sticky;
-        top: 0;
-        z-index: 40;
-        background: var(--accent);
-        color: var(--on-accent);
-      }
-      .ed-header .bar {
-        max-width: var(--maxw);
-        margin: 0 auto;
-        padding: 0 var(--pad);
-        height: 64px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-      .ed-header .wm {
-        font-weight: 700;
-        font-size: 22px;
         letter-spacing: -0.02em;
       }
-      .ed-header .enter {
-        font-weight: 600;
-        font-size: 15px;
-        color: var(--on-accent);
-      }
-      .ed-header .enter:hover {
-        opacity: 0.8;
-      }
-
-      /* hero */
-      .hero {
-        padding: clamp(64px, 11vh, 128px) 0 clamp(56px, 8vh, 96px);
-      }
-      .hero .display {
-        font-size: clamp(42px, 5.8vw, 76px);
-        max-width: 15ch;
-      }
-      .hero .lead {
-        max-width: 50ch;
-        margin-top: 28px;
-      }
-      .hero .cta {
-        display: flex;
-        gap: 14px;
-        margin-top: 40px;
-        flex-wrap: wrap;
-      }
-
-      /* horizons section */
-      .section {
-        padding: 84px 0;
-      }
-      .grid-2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 64px;
-        align-items: center;
-      }
-      .col-text .sect-title {
-        margin-bottom: 20px;
-      }
-      .col-text .body + .body {
-        margin-top: 16px;
-      }
-
-      /* carry-forward callout */
-      .callout {
-        margin-top: 44px;
-        background: color-mix(in oklab, var(--ink) 4%, var(--paper));
-        border-radius: 12px;
-        padding: 26px 30px;
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 24px;
-        align-items: start;
-      }
-      .callout .clabel {
-        font-size: 13px;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--accent);
-        white-space: nowrap;
-        padding-top: 3px;
-      }
-      .callout .ctext {
-        color: var(--ink-soft);
-        font-size: 17.5px;
-        line-height: 1.55;
+      p {
+        max-width: 60ch;
         text-wrap: pretty;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.84em;
+      }
+      .action {
+        display: inline-flex;
+        align-items: center;
+        min-height: 54px;
+        padding: 0 26px;
+        font-size: 19px;
+        font-weight: 600;
+        color: #fff;
+        text-decoration: none;
+        background: var(--ink);
+        border-radius: 10px;
+      }
+      .action:hover {
+        background: #3a372f;
+      }
+      .action:focus-visible {
+        outline-color: var(--ink);
+        border-radius: 10px;
+      }
+
+      .sky {
+        padding: 18px var(--gutter) 150px;
+        color: #000;
+        background: linear-gradient(#90c0d5, #e7efe8);
+      }
+      .sky header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 600;
+      }
+      .sky header span {
+        font-size: 27px;
+        font-weight: 650;
+        letter-spacing: -0.04em;
+      }
+      .sky header a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-size: 17px;
+      }
+      .sky h1 {
+        max-width: 12ch;
+        margin-top: clamp(56px, 11vh, 120px);
+        font-size: clamp(50px, 8.4vw, 124px);
+        line-height: 0.98;
+        letter-spacing: -0.04em;
+      }
+      .sky .lead {
+        max-width: 46ch;
+        margin-top: 28px;
+        font-size: clamp(20px, 1.8vw, 25px);
+        line-height: 1.4;
+      }
+      .start {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 24px;
+        align-items: center;
+        margin-top: 34px;
+      }
+      .start p {
+        font-size: 17px;
+      }
+      .levels {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 6vw;
+        margin-top: clamp(80px, 14vh, 150px);
+      }
+      .levels p + p {
+        margin-top: 14px;
+      }
+
+      /* Each layer rises over the one before it, and curves more the nearer it
+         gets to the core. */
+      .layer {
+        --rise: 70px;
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 6vw;
+        margin-top: calc(var(--rise) * -1);
+        padding: calc(var(--rise) + 22px) var(--gutter) calc(var(--rise) + 64px);
+        color: #fff;
+        background: var(--color);
+        border-radius: 50% 50% 0 0 / var(--rise) var(--rise) 0 0;
+      }
+      .layer p {
+        margin-top: 12px;
+      }
+      .layer code {
+        display: inline-block;
+        margin-top: 12px;
+      }
+      .layer blockquote {
+        max-width: 24ch;
+        margin: 0;
+        font-size: clamp(24px, 2.6vw, 36px);
+        font-weight: 450;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+      }
+      .today {
+        --color: #82b098;
+        color: #000;
+      }
+      .week {
+        --color: #2f7069;
+        --rise: 80px;
+      }
+      .month {
+        --color: #325f7b;
+        --rise: 92px;
+      }
+      .year {
+        --color: #4a487d;
+        --rise: 106px;
+      }
+      .goals {
+        --color: #82416c;
+        --rise: 122px;
+        padding-bottom: 210px;
+      }
+      .core {
+        --rise: 150px;
+        --color: linear-gradient(#efa93d, #f2c675 60%, #faeccb);
+        color: #000;
+        padding-bottom: 90px;
+        box-shadow: 0 -10px 90px rgba(239, 169, 61, 0.45);
+      }
+
+      .folder {
+        position: relative;
+        background: #eef1f3;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 40px 6vw;
+        padding: 110px var(--gutter);
+      }
+      .folder p {
+        margin-top: 18px;
+      }
+      .folder h3 {
+        margin-top: 44px;
+      }
+      .files {
+        align-self: start;
+        padding: 26px 30px;
+        overflow-x: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 17px;
+        line-height: 2;
+        list-style: none;
+        background: #fff;
+        border-radius: 14px;
+      }
+      .files li:first-child {
+        font-weight: 600;
+      }
+      .files li + li {
+        padding-left: 2ch;
+      }
+
+      .night {
+        padding: 120px var(--gutter) 40px;
+        color: #fff;
+        background: linear-gradient(#0b1030, #2b3869);
+      }
+      .night .action {
+        margin-top: 34px;
+        color: #000;
+        background: #efa93d;
+      }
+      .night .action:hover {
+        background: #f6c878;
+      }
+      .night .action:focus-visible {
+        outline-color: #fff;
+      }
+      .night p {
+        margin-top: 20px;
+      }
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 28px;
+        align-items: center;
+        margin-top: 110px;
+        font-size: 17px;
+      }
+      .night footer p {
+        flex: 1 1 320px;
         margin: 0;
       }
-      .callout .ctext b {
-        color: var(--ink);
-        font-weight: 600;
+      footer a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
       }
-
-      /* files section */
-      .section-alt {
-        background: color-mix(in oklab, var(--ink) 3.5%, var(--paper));
-      }
-      .filelist {
-        background: var(--paper);
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        padding: 22px 26px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 14.5px;
-        line-height: 2;
-        color: var(--ink-soft);
-        box-shadow: 0 12px 36px -26px rgba(38, 30, 22, 0.45);
-      }
-      .filelist .dir {
-        color: var(--ink);
-        font-weight: 600;
-      }
-      .filelist .day {
-        color: var(--ink);
-      }
-      .filelist .note {
-        color: var(--ink-faint);
-      }
-
-      /* final cta band */
-      .band {
-        background: var(--accent);
-        color: var(--on-accent);
-      }
-      .band-inner {
-        max-width: var(--maxw);
-        margin: 0 auto;
-        padding: 84px var(--pad);
-        text-align: center;
-      }
-      .band .sect-title {
-        color: var(--on-accent);
-        font-size: clamp(32px, 4.6vw, 56px);
-        margin: 0 auto 30px;
-        max-width: 18ch;
-      }
-      .band .browsernote {
-        color: color-mix(in oklab, var(--on-accent) 88%, transparent);
-        font-size: 13.5px;
-        margin-top: 16px;
-      }
-
-      /* footer */
-      .foot {
-        border-top: 1px solid var(--line);
-      }
-      .foot .wrap {
-        padding: 36px var(--pad) 56px;
-        display: flex;
-        justify-content: space-between;
-        gap: 24px;
-        flex-wrap: wrap;
-        align-items: baseline;
-      }
-      .foot .fl {
-        font-size: 14px;
-        color: var(--ink-faint);
-      }
-      .foot .fnav {
-        display: flex;
-        gap: 24px;
-      }
-      .foot .fnav a {
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--ochre);
-      }
-      .foot .fnav a:hover {
-        color: var(--accent);
-      }
-
-      .browsernote {
-        font-size: 13.5px;
-        color: var(--ink-faint);
-        margin-top: 16px;
-      }
-
-      @media (max-width: 880px) {
-        .grid-2 {
-          grid-template-columns: 1fr;
-          gap: 40px;
+      @media (max-width: 800px) {
+        .levels,
+        .layer,
+        .folder {
+          grid-template-columns: minmax(0, 1fr);
         }
-        .callout {
-          grid-template-columns: 1fr;
-          gap: 12px;
+        .layer {
+          padding-top: calc(var(--rise) * 0.6 + 22px);
+          border-radius: 50% 50% 0 0 / calc(var(--rise) * 0.5) calc(var(--rise) * 0.5) 0 0;
         }
-      }
-      @media (max-width: 560px) {
-        :root {
-          --pad: 22px;
-        }
-        body {
-          font-size: 17px;
+        .folder {
+          padding-block: 72px;
         }
       }
     </style>
   </head>
-  <body>
-    <header class="ed-header">
-      <div class="bar">
-        <span class="wm">Homebase</span>
-        <a class="enter" href="/">Open Homebase →</a>
-      </div>
-    </header>
 
-    <section class="hero">
-      <div class="wrap">
-        <h1 class="display">You never start from a blank page.</h1>
+  <body>
+    <main>
+      <section class="sky">
+        <header>
+          <span>Homebase</span>
+          <a href="/">Open Homebase</a>
+        </header>
+        <h1>You never start from a blank page.</h1>
         <p class="lead">
           A journal structured by time, from your values and goals down to this morning. Each entry
           builds on the one above it, so the day always has a context to sit inside.
         </p>
-        <p class="lead" style="margin-top: 18px">
-          It opens in a browser tab. Nothing to download, no account to make. You point it at a
-          folder on your computer and it writes plain markdown files there.
-        </p>
-        <div class="cta">
-          <a class="btn btn-primary" href="/"> Open Homebase <span class="arw">→</span> </a>
-          <a class="btn btn-ghost" href="#horizons">See how it works</a>
+        <div class="start">
+          <a class="action" href="/">Open Homebase</a>
+          <p>Free and open source. Works in Chrome, Edge, Brave, and Arc on a desktop.</p>
         </div>
-        <div class="browsernote">
-          Free and open source. Works in Chrome, Edge, Brave, and Arc on a desktop.
-        </div>
-      </div>
-    </section>
 
-    <hr class="hr" />
-
-    <section class="section" id="horizons">
-      <div class="wrap">
-        <div class="grid-2">
-          <div class="col-text">
-            <h2 class="sect-title">Write at every level.</h2>
-            <p class="body">
+        <div class="levels">
+          <h2>Write at every level.</h2>
+          <div>
+            <p>
               Most journaling tools are flat. Everything lands in one pile, and every session starts
               from nothing.
             </p>
-            <p class="body">
-              Homebase is structured by time: life values, life goals, the year, the month, the
-              week, today. Each level has its own page, written at its own natural cadence. Your
-              values give shape to your year. Your year shapes your month. Your month, your week.
-              Your week, today.
+            <p>
+              In Homebase, today is on the outside. Inside it are your week, your month and your
+              year, then your goals, with your values at the center. Each has its own page, written
+              at its own pace. Here is what one person’s might say.
             </p>
-
-            <div class="callout">
-              <span class="clabel">Carries forward</span>
-              <p class="ctext">
-                A fresh week opens with <b>last week's entry, not a blank page.</b>
-                You refine it, update it, or replace it. But you never start from nothing.
-              </p>
-            </div>
-          </div>
-
-          <div class="col-app">
-            <div class="appwin" aria-hidden="true">
-              <div class="topbar">
-                <span class="wm">Homebase</span>
-                <span class="meta">Tuesday, June 9 · Week 24</span>
-              </div>
-              <div class="body-pad">
-                <div class="row row-persist">
-                  <div class="head">
-                    <span class="lbl">Life values</span>
-                    <span class="tag tag-persist">Persistent</span>
-                  </div>
-                  <div class="prompt">What you'll always stand for</div>
-                </div>
-
-                <div class="row row-persist">
-                  <div class="head">
-                    <span class="lbl">Life goals</span>
-                    <span class="tag tag-persist">Persistent</span>
-                  </div>
-                  <div class="prompt">What you want to be really good at</div>
-                </div>
-
-                <div class="row row-strong">
-                  <div class="head">
-                    <span class="lbl" style="font-size: 21px">This year</span>
-                    <span class="tag tag-year">2026</span>
-                  </div>
-                  <div class="ghostbar" style="width: 92%"></div>
-                  <div class="ghostbar" style="width: 74%"></div>
-                  <div class="progress">
-                    <span>160</span>
-                    <span class="track"><i></i></span>
-                    <span>of 365</span>
-                  </div>
-                </div>
-
-                <div class="row row-strong">
-                  <div class="head">
-                    <span class="lbl" style="font-size: 21px">This month</span>
-                    <span class="tag tag-year">June 2026</span>
-                  </div>
-                  <div class="ghostbar" style="width: 80%"></div>
-                </div>
-
-                <div class="row row-strong">
-                  <div class="head">
-                    <span class="lbl" style="font-size: 21px">This week</span>
-                    <span class="tag tag-carried"
-                      ><b>Carried</b> · <span class="wk">Week 24</span></span
-                    >
-                  </div>
-                  <div class="ghostbar" style="width: 64%"></div>
-                </div>
-
-                <div class="row row-today">
-                  <div class="head">
-                    <span class="lbl">Today</span>
-                    <span class="arrow">→</span>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section section-alt" id="files">
-      <div class="wrap">
-        <div class="grid-2">
-          <div class="col-app">
-            <div class="filelist" aria-label="Example Homebase folder contents">
-              <div class="dir">~/Homebase</div>
-              <div class="day">&nbsp;&nbsp;2026-07-27.md</div>
-              <div class="day">&nbsp;&nbsp;2026-07-26.md</div>
-              <div class="day">&nbsp;&nbsp;2026-07-25.md</div>
-              <div class="day">&nbsp;&nbsp;values.md</div>
-              <div class="day">&nbsp;&nbsp;life-goals.md</div>
-              <div class="day">&nbsp;&nbsp;year-2026.md</div>
-              <div class="day">&nbsp;&nbsp;week-2026-W30.md</div>
-              <div class="note">
-                &nbsp;&nbsp;<span style="font-style: italic">that's the whole format</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-text">
-            <h2 class="sect-title">A journal you can grep.</h2>
-            <p class="body">
-              There is no database and no server. Every entry is a markdown file with a plain name,
-              sitting in a folder you chose. Open them in any editor, search them from a terminal,
-              keep them in git, back them up the way you back up everything else.
-            </p>
-            <p class="body">
-              If you stop using Homebase tomorrow, you still have your journal. That is the entire
-              point.
-            </p>
-
-            <div class="callout">
-              <span class="clabel">Talks back</span>
-              <p class="ctext">
-                Plain markdown is also the easiest thing to hand to an assistant. Point an AI you
-                trust at your folder and ask it what you keep circling back to.
-                <b>Nothing is built in and nothing phones home.</b> Your files, your tool, your
-                choice.
-              </p>
-            </div>
-          </div>
+      <section class="layer today">
+        <div>
+          <h2>Today</h2>
+          <p>What happened, how it felt, what comes next.</p>
+          <code>2026-12-28.md</code>
         </div>
-      </div>
-    </section>
+        <blockquote>
+          Walked to the reservoir. Nobody there. I kept thinking about how the ice makes a sound
+          before it moves.
+        </blockquote>
+      </section>
 
-    <div class="band">
-      <div class="band-inner">
-        <h2 class="sect-title">Pick a folder.<br />Start writing.</h2>
-        <a class="btn btn-light" href="/"> Open Homebase <span class="arw">→</span> </a>
-        <div class="browsernote">
-          Works in Chrome, Edge, Brave, and Arc on a desktop. Plain markdown. Your folder. No
-          server.
+      <section class="layer week">
+        <div>
+          <h2>This week</h2>
+          <p>
+            A fresh week opens with last week’s entry, not a blank page. You refine it, update it,
+            or replace it.
+          </p>
+          <code>week-2026-W53.md</code>
         </div>
-      </div>
+        <blockquote>Rest is the work this week. Long walk, no phone.</blockquote>
+      </section>
+
+      <section class="layer month">
+        <div>
+          <h2>This month</h2>
+          <p>Your month gives shape to your weeks.</p>
+          <code>month-2026-12.md</code>
+        </div>
+        <blockquote>Close the year gently. Say thank you out loud.</blockquote>
+      </section>
+
+      <section class="layer year">
+        <div>
+          <h2>This year</h2>
+          <p>Your year shapes your months.</p>
+          <code>year-2026.md</code>
+        </div>
+        <blockquote>The year of finishing. Fewer starts, more endings.</blockquote>
+      </section>
+
+      <section class="layer goals">
+        <div>
+          <h2>Life goals</h2>
+          <p>What you want to be really good at.</p>
+          <code>life-goals.md</code>
+        </div>
+        <blockquote>Play piano well enough to accompany friends.</blockquote>
+      </section>
+
+      <section class="layer core">
+        <div>
+          <h2>Life values</h2>
+          <p>What you’ll always stand for. Everything above rests on this.</p>
+          <code>values.md</code>
+        </div>
+        <blockquote>Pay attention. Tell the truth early, while it is still small.</blockquote>
+      </section>
+
+      <section class="folder">
+        <div>
+          <h2>A journal you can grep.</h2>
+          <p>
+            There is no database and no server. Every entry is a markdown file with a plain name,
+            sitting in a folder you chose. Open them in any editor, search them from a terminal,
+            keep them in git, back them up the way you back up everything else.
+          </p>
+          <p>If you stop using Homebase tomorrow, you still have your journal.</p>
+          <h3>It can talk back.</h3>
+          <p>
+            Plain markdown is also the easiest thing to hand to an assistant. Point an AI you trust
+            at your folder and ask it what you keep circling back to. Nothing is built in and
+            nothing phones home.
+          </p>
+        </div>
+        <ul class="files" aria-label="Example Homebase folder contents">
+          <li>~/Homebase</li>
+          <li>2026-12-28.md</li>
+          <li>2026-12-27.md</li>
+          <li>2026-12-26.md</li>
+          <li>week-2026-W53.md</li>
+          <li>month-2026-12.md</li>
+          <li>year-2026.md</li>
+          <li>life-goals.md</li>
+          <li>values.md</li>
+        </ul>
+      </section>
+    </main>
+
+    <div class="night">
+      <h2>Pick a folder.<br />Start writing.</h2>
+      <a class="action" href="/">Open Homebase</a>
+      <p>It opens in a browser tab. Nothing to download, no account to make.</p>
+      <footer>
+        <p>Your journal, in plain markdown, in a folder you own.</p>
+        <a href="https://github.com/meninoebom/homebase">GitHub</a>
+        <a href="https://github.com/meninoebom/homebase/issues">Issues</a>
+      </footer>
     </div>
-
-    <footer class="foot">
-      <div class="wrap">
-        <div class="fl">Your journal, in plain markdown, in a folder you own.</div>
-        <div class="fnav">
-          <a href="https://github.com/meninoebom/homebase">GitHub</a>
-          <a href="https://github.com/meninoebom/homebase/issues">Issues</a>
-        </div>
-      </div>
-    </footer>
   </body>
 </html>
