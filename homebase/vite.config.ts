@@ -87,8 +87,9 @@ export default defineConfig({
     // caches the app shell so a cold reload (or offline open) is instant.
     VitePWA({
       registerType: "autoUpdate",
-      // The icon set is generated at build time by vite-plugin-pwa from the
-      // single source SVG at public/icon.svg. PNG variants land in dist/.
+      // The PNGs in public/ are rendered from icon.svg by hand, with
+      // rsvg-convert. The maskable one drops the rounded corners (rx), because
+      // the operating system cuts its own shape.
       includeAssets: ["icon.svg", "favicon.ico"],
       manifest: {
         name: "Homebase",
@@ -99,8 +100,9 @@ export default defineConfig({
         start_url: BASE_PATH,
         scope: BASE_PATH,
         display: "standalone",
-        background_color: "#FAF5EB",
-        theme_color: "#7A2618",
+        background_color: "#90c0d5",
+        // Only until the page loads; useTitleBarColor takes over from there.
+        theme_color: "#90c0d5",
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "icon-512.png", sizes: "512x512", type: "image/png" },

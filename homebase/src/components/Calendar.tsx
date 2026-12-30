@@ -3,7 +3,8 @@
 
 import { parseISO } from "date-fns";
 import { useRef, useState, type CSSProperties } from "react";
-import { css, daylightAt, textOn } from "../lib/daylight";
+import { useTitleBarColor } from "../hooks/useTitleBarColor";
+import { css, daylightAt, hourOf, textOn } from "../lib/daylight";
 import {
   firstLine,
   monthRows,
@@ -56,6 +57,7 @@ function skyStyle(hour: number | null): CSSProperties | undefined {
 
 export function Calendar(props: Props) {
   const { journal, now, month, open, onMonth, onOpen, onHome, onWrite } = props;
+  useTitleBarColor(daylightAt(hourOf(now)).skyTop);
   const [query, setQuery] = useState("");
   const reader = useRef<HTMLElement>(null);
 

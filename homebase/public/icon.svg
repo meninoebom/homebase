@@ -1,18 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Placeholder icon for the strategic accordion. Italic "H" on the
-       New Criterion-inspired cream background. The dusty red signature
-       accent forms the underline. Replace with a designed mark when
-       Brandon has one. -->
-  <rect width="512" height="512" fill="#FAF5EB"/>
-  <text
-    x="256"
-    y="320"
-    text-anchor="middle"
-    font-family="'Newsreader', 'Charter', 'Georgia', serif"
-    font-size="320"
-    font-weight="400"
-    font-style="italic"
-    fill="#1F1B16"
-  >H</text>
-  <rect x="200" y="380" width="112" height="6" fill="#7A2618"/>
+  <!-- The home page as a mark: today on the outside, life values glowing at the
+       core. Colors are the 9am ones from src/lib/daylight.ts, with one layer
+       left out so the bands stay separate at 16px. -->
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#90c0d5" />
+      <stop offset=".4" stop-color="#e7efe8" />
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="256" cy="610" r="300">
+      <stop offset=".683" stop-color="#efa93d" stop-opacity=".55" />
+      <stop offset="1" stop-color="#efa93d" stop-opacity="0" />
+    </radialGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="116" /></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#sky)" />
+    <circle cx="256" cy="610" r="510" fill="#82b098" />
+    <circle cx="256" cy="610" r="428" fill="#2f7069" />
+    <circle cx="256" cy="610" r="350" fill="#4a487d" />
+    <circle cx="256" cy="610" r="278" fill="#82416c" />
+    <circle cx="256" cy="610" r="300" fill="url(#glow)" />
+    <circle cx="256" cy="610" r="205" fill="#efa93d" />
+  </g>
 </svg>
